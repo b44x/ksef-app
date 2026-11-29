@@ -7,6 +7,7 @@ import ConnectionReport from '../Components/ConnectionReport';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
+import { useCanWrite } from '../lib/useCanWrite';
 import type { SharedProps } from '../types';
 
 interface Props {
@@ -65,6 +66,7 @@ function Stat({
 export default function Dashboard({ setup, kpi, stats, offline, recent, details }: Props) {
     const t = useT();
     const money = useMoney();
+    const canWrite = useCanWrite();
     const { report, locale } = usePage<SharedProps>().props;
     const live = details.environment_key === 'production';
 
@@ -75,14 +77,16 @@ export default function Dashboard({ setup, kpi, stats, offline, recent, details 
                 description={`NIP ${details.nip}`}
                 badge={<Badge tone={live ? 'success' : 'warning'}>{details.environment}</Badge>}
                 actions={
-                    <ButtonLink href="/invoices/create">
-                        <FilePlus2 className="size-4" />
-                        {t('New invoice')}
-                    </ButtonLink>
+                    canWrite && (
+                        <ButtonLink href="/invoices/create">
+                            <FilePlus2 className="size-4" />
+                            {t('New invoice')}
+                        </ButtonLink>
+                    )
                 }
             />
 
-            {setup.length > 0 && (
+            {canWrite && setup.length > 0 && (
                 <Card
                     title={t('Get started')}
                     description={t(':done of :total steps done', {

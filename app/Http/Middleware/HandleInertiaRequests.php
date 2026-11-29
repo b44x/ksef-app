@@ -97,7 +97,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'locales' => config('locales'),
             'translations' => fn () => self::translations(app()->getLocale()),
-            'auth' => ['user' => $user === null ? null : ['name' => $user->name, 'email' => $user->email]],
+            'auth' => ['user' => $user === null ? null : ['name' => $user->name, 'email' => $user->email, 'role' => $user->role]],
             'company' => fn () => $user === null ? null : Company::current()?->only(['id', 'name', 'nip']),
             // Every company of this installation, for the switcher in the top bar.
             'companies' => fn () => $user === null ? [] : Company::query()->orderBy('name')->get(['id', 'name', 'nip'])->map(fn (Company $c): array => $c->only(['id', 'name', 'nip']))->all(),

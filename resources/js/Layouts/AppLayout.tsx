@@ -15,6 +15,7 @@ import {
     Plus,
     Palette,
     Repeat,
+    UserCog,
     Search,
     ScrollText,
     Users,
@@ -28,12 +29,23 @@ import { Toast } from '../Components/Toast';
 import { useT } from '../i18n';
 import type { SharedProps } from '../types';
 
-const nav = [
-    { href: '/invoices/create', label: 'New invoice', icon: FilePlus2, accent: true },
+interface NavItem {
+    href: string;
+    label: string;
+    icon: typeof Users;
+    exact?: boolean;
+    accent?: boolean;
+    badge?: boolean;
+    /** Only for owners: an accountant can look, not change. */
+    owner?: boolean;
+}
+
+const nav: NavItem[] = [
+    { href: '/invoices/create', label: 'New invoice', icon: FilePlus2, accent: true, owner: true },
     { href: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true },
     { href: '/invoices', label: 'Invoices', icon: FileText },
     { href: '/recurring', label: 'Recurring', icon: Repeat },
-    { href: '/payments/import', label: 'Bank statement', icon: Landmark },
+    { href: '/payments/import', label: 'Bank statement', icon: Landmark, owner: true },
     { href: '/purchases', label: 'Purchases', icon: Inbox, badge: true },
     { href: '/reports', label: 'Reports', icon: BarChart3 },
     { href: '/contractors', label: 'Contractors', icon: Users },
@@ -41,7 +53,8 @@ const nav = [
     { href: '/series', label: 'Numbering', icon: Hash },
     { href: '/templates', label: 'Templates', icon: Palette },
     { href: '/audit', label: 'Audit log', icon: ScrollText },
-    { href: '/company', label: 'Company', icon: Building2 },
+    { href: '/users', label: 'Users', icon: UserCog, owner: true },
+    { href: '/company', label: 'Company', icon: Building2, owner: true },
 ];
 
 function Brand() {
@@ -59,37 +72,39 @@ function Brand() {
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
     const t = useT();
-    const { unreadPurchases } = usePage<SharedProps>().props;
+    const { unreadPurchases, auth } = usePage<SharedProps>().props;
     const current = usePage().url;
 
     return (
         <nav className="flex-1 space-y-0.5 px-3 pt-2" aria-label="Main">
-            {nav.map(({ href, label, icon: Icon, exact, accent, badge }) => {
-                // "New invoice" lives under /invoices, so it must not light up the list entry and the other way round.
-                const active =
-                    exact || accent ? current === href : current.startsWith(href) && current !== '/invoices/create';
-                return (
-                    <Link
-                        key={href}
-                        href={href}
-                        onClick={onNavigate}
-                        aria-current={active ? 'page' : undefined}
-                        className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                            active
-                                ? 'bg-primary-soft text-primary'
-                                : 'text-muted hover:bg-surface-muted hover:text-text'
-                        }`}
-                    >
-                        <Icon className={`size-[18px] ${accent && !active ? 'text-primary' : ''}`} aria-hidden />
-                        {t(label)}
-                        {badge && unreadPurchases > 0 && (
-                            <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-text">
-                                {unreadPurchases}
-                            </span>
-                        )}
-                    </Link>
-                );
-            })}
+            {nav
+                .filter((item) => !item.owner || auth.user?.role === 'owner')
+                .map(({ href, label, icon: Icon, exact, accent, badge }) => {
+                    // "New invoice" lives under /invoices, so it must not light up the list entry and the other way round.
+                    const active =
+                        exact || accent ? current === href : current.startsWith(href) && current !== '/invoices/create';
+                    return (
+                        <Link
+                            key={href}
+                            href={href}
+                            onClick={onNavigate}
+                            aria-current={active ? 'page' : undefined}
+                            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                active
+                                    ? 'bg-primary-soft text-primary'
+                                    : 'text-muted hover:bg-surface-muted hover:text-text'
+                            }`}
+                        >
+                            <Icon className={`size-[18px] ${accent && !active ? 'text-primary' : ''}`} aria-hidden />
+                            {t(label)}
+                            {badge && unreadPurchases > 0 && (
+                                <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-text">
+                                    {unreadPurchases}
+                                </span>
+                            )}
+                        </Link>
+                    );
+                })}
         </nav>
     );
 }

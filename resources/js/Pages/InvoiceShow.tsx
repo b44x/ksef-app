@@ -25,6 +25,7 @@ import { Alert, Badge, Card, PageHeader } from '../Components/Ui';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
+import { useCanWrite } from '../lib/useCanWrite';
 import type { InvoiceLineForm, SharedProps, TotalsPreview } from '../types';
 
 interface Props {
@@ -179,6 +180,7 @@ export default function InvoiceShow({
 
     const send = () => router.post(`/invoices/${invoice.id}/send`);
     const [anchor, setAnchor] = useState('');
+    const canWrite = useCanWrite();
     const proforma = invoice.kind === 'proforma';
     const isSale = !proforma && invoice.status !== 'rejected'; // owed money, repeatable
     const [repeating, setRepeating] = useState(false);
@@ -204,19 +206,19 @@ export default function InvoiceShow({
                             {t('Back to the list')}
                         </ButtonLink>
                         <PdfLinks href={`/invoices/${invoice.id}/pdf`} />
-                        {email.can_send && (
+                        {canWrite && email.can_send && (
                             <Button variant="secondary" onClick={() => setEmailing(true)}>
                                 <Mail className="size-4" />
                                 {t('Send by e-mail')}
                             </Button>
                         )}
-                        {correction.can_correct && (
+                        {canWrite && correction.can_correct && (
                             <Button variant="secondary" onClick={() => router.post(`/invoices/${invoice.id}/correct`)}>
                                 <FilePenLine className="size-4" />
                                 {t('Issue a correction')}
                             </Button>
                         )}
-                        {invoice.advance?.can_settle && (
+                        {canWrite && invoice.advance?.can_settle && (
                             <Button onClick={() => router.post(`/invoices/${invoice.id}/settle`)}>
                                 <FileCheck2 className="size-4" />
                                 {invoice.settled_by.length > 0
@@ -224,13 +226,13 @@ export default function InvoiceShow({
                                     : t('Issue the final invoice')}
                             </Button>
                         )}
-                        {proforma && (
+                        {canWrite && proforma && (
                             <Button onClick={() => router.post(`/invoices/${invoice.id}/convert`)}>
                                 <FileCheck2 className="size-4" />
                                 {invoice.converted_to.length > 0 ? t('Open the VAT invoice') : t('Make a VAT invoice')}
                             </Button>
                         )}
-                        {!correction.of && isSale && (
+                        {canWrite && !correction.of && isSale && (
                             <Button variant="secondary" onClick={() => setRepeating(true)}>
                                 <Repeat className="size-4" />
                                 {t('Repeat')}
@@ -244,13 +246,13 @@ export default function InvoiceShow({
                                 </Button>
                             </a>
                         )}
-                        {invoice.status === 'issued' && !proforma && (
+                        {canWrite && invoice.status === 'issued' && !proforma && (
                             <Button onClick={send} disabled={!canSend}>
                                 <Send className="size-4" />
                                 {offline ? t('Deliver to KSeF') : t('Send to KSeF')}
                             </Button>
                         )}
-                        {invoice.status === 'rejected' && (
+                        {canWrite && invoice.status === 'rejected' && (
                             <Button onClick={() => router.post(`/invoices/${invoice.id}/duplicate`)}>
                                 <CopyPlus className="size-4" />
                                 {t('Make a corrected draft')}
@@ -536,7 +538,7 @@ export default function InvoiceShow({
                 </div>
             </div>
 
-            {email.can_send && (
+            {canWrite && email.can_send && (
                 <EmailDialog invoiceId={invoice.id} email={email} open={emailing} onClose={() => setEmailing(false)} />
             )}
 
@@ -602,7 +604,7 @@ export default function InvoiceShow({
                 </Card>
             )}
 
-            {isSale && (
+            {canWrite && isSale && (
                 <PaymentsCard invoiceId={invoice.id} currency={invoice.currency} payment={payment} today={today} />
             )}
 

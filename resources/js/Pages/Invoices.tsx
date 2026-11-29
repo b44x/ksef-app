@@ -6,6 +6,7 @@ import { Badge, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
+import { useCanWrite } from '../lib/useCanWrite';
 
 type Tone = 'warning' | 'primary' | 'success' | 'danger' | 'neutral';
 
@@ -55,6 +56,7 @@ const matches = (row: Row, filter: Filter): boolean => {
 export default function Invoices({ invoices }: { invoices: Row[] }) {
     const t = useT();
     const money = useMoney();
+    const canWrite = useCanWrite();
     const [filter, setFilter] = useState<Filter>('all');
     const [query, setQuery] = useState('');
 
@@ -84,10 +86,12 @@ export default function Invoices({ invoices }: { invoices: Row[] }) {
                 title={t('Invoices')}
                 description={t('Everything you issue, from drafts to what KSeF accepted.')}
                 actions={
-                    <ButtonLink href="/invoices/create">
-                        <FilePlus2 className="size-4" />
-                        {t('New invoice')}
-                    </ButtonLink>
+                    canWrite && (
+                        <ButtonLink href="/invoices/create">
+                            <FilePlus2 className="size-4" />
+                            {t('New invoice')}
+                        </ButtonLink>
+                    )
                 }
             />
 

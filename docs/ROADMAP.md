@@ -73,6 +73,8 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 - [x] Several companies in one installation: a switcher in the top bar, add a company, each with its own data, logins, templates and settings
 
+- [x] Users and an accountant role: look at the books and download documents, nothing else (allow-list of routes); owners manage accounts
+
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
 - [x] The desktop app starts its own queue worker and scheduler (NativePHP child processes; written from the package API, not yet run in a real installer)
@@ -80,4 +82,4 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [ ] Packaging, signing and notarisation, auto-update
 
 ## Later
-Accountant access, an API and webhooks.
+An API and webhooks.

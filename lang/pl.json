@@ -693,5 +693,22 @@
     "Marked as not paid.": "Oznaczono jako niezapłaconą.",
     "You owe": "Do zapłaty dostawcom",
     "You owe (overdue: :amount)": "Do zapłaty dostawcom (po terminie: :amount)",
-    "Add a company": "Dodaj firmę"
+    "Add a company": "Dodaj firmę",
+    "Users": "Użytkownicy",
+    "Who can sign in. An accountant can look at the books and download documents, nothing else.": "Kto może się logować. Księgowa może przeglądać księgi i pobierać dokumenty, nic poza tym.",
+    "Add a user": "Dodaj użytkownika",
+    "Role": "Rola",
+    "you": "Ty",
+    "Owner": "Właściciel",
+    "Accountant": "Księgowa",
+    "Change the password": "Zmień hasło",
+    "An accountant can only look: no issuing, no settings.": "Księgowa może tylko przeglądać: bez wystawiania i bez ustawień.",
+    "At least 10 characters. Give it to the person safely.": "Co najmniej 10 znaków. Przekaż je tej osobie w bezpieczny sposób.",
+    "Create the account": "Utwórz konto",
+    "New password": "Nowe hasło",
+    "Your account can look at the books but not change them.": "Twoje konto może przeglądać księgi, ale ich nie zmieniać.",
+    "The account was created.": "Konto zostało utworzone.",
+    "The password was changed.": "Hasło zostało zmienione.",
+    "You cannot delete your own account.": "Nie możesz usunąć własnego konta.",
+    "There must be at least one owner.": "Musi zostać co najmniej jeden właściciel."
 }

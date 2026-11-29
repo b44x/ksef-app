@@ -27,6 +27,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale');
@@ -38,7 +39,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'read-only-for-accountants'])->group(function () {
     Route::get('/', [DashboardController::class, 'show'])->name('dashboard');
     Route::get('/company', [CompanyController::class, 'edit'])->name('company.edit');
     Route::get('/company/new', [CompanyController::class, 'create'])->name('company.create');
@@ -61,6 +62,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/payments/import/preview', [BankStatementController::class, 'preview'])->name('statement.preview');
     Route::post('/payments/import/confirm', [BankStatementController::class, 'confirm'])->name('statement.confirm');
     Route::get('/search', SearchController::class)->name('search');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::put('/users/{user}/password', [UserController::class, 'password'])->name('users.password');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('/backup', [BackupController::class, 'download'])->name('backup.download');
     Route::get('/reports', [ReportController::class, 'show'])->name('reports.show');
