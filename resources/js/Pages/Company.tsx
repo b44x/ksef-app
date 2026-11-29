@@ -17,6 +17,7 @@ interface Option {
 }
 
 interface Props {
+    creating?: boolean;
     company: {
         name: string;
         nip: string;
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export default function Company({
+    creating = false,
     company,
     offline,
     notifications,
@@ -92,7 +94,11 @@ export default function Company({
                 onSubmit={(e) => {
                     e.preventDefault();
                     // Secrets are cleared after every save; the server never sends them back.
-                    form.put('/company', { onFinish: () => form.reset(...secrets) });
+                    if (creating) {
+                        form.post('/company/new', { onFinish: () => form.reset(...secrets) });
+                    } else {
+                        form.put('/company', { onFinish: () => form.reset(...secrets) });
+                    }
                 }}
             >
                 <Card title={t('Seller')} description={t('Printed on every invoice.')}>

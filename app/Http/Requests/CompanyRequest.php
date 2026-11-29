@@ -24,7 +24,8 @@ class CompanyRequest extends FormRequest
      */
     public function rules(): array
     {
-        $company = Company::query()->first();
+        // Adding a company starts from nothing; changing one starts from the company in use.
+        $company = $this->routeIs('company.store') ? null : Company::current();
         $method = AuthMethod::tryFrom((string) $this->input('auth_method'));
         // A secret is required the first time; later a blank field keeps the stored one.
         $needs = fn (AuthMethod $kind): bool => $method === $kind && ! SaveCompany::keeps($company, $method);

@@ -692,5 +692,6 @@
     "Marked as paid.": "Oznaczono jako zapłaconą.",
     "Marked as not paid.": "Oznaczono jako niezapłaconą.",
     "You owe": "Do zapłaty dostawcom",
-    "You owe (overdue: :amount)": "Do zapłaty dostawcom (po terminie: :amount)"
+    "You owe (overdue: :amount)": "Do zapłaty dostawcom (po terminie: :amount)",
+    "Add a company": "Dodaj firmę"
 }

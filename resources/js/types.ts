@@ -15,7 +15,8 @@ export interface Report {
 export interface SharedProps {
     app: { name: string };
     auth: { user: { name: string; email: string } | null };
-    company: { name: string; nip: string } | null;
+    company: { id: number; name: string; nip: string } | null;
+    companies: { id: number; name: string; nip: string }[];
     report: Report | null;
     status: string | null;
     import: { created: number; updated: number; errors: { line: number; message: string }[] } | null;

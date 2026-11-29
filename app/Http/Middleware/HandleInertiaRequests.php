@@ -26,7 +26,7 @@ class HandleInertiaRequests extends Middleware
      */
     private static function ksefSession(?User $user): ?array
     {
-        $company = $user === null ? null : Company::query()->first();
+        $company = $user === null ? null : Company::current();
         if ($company === null || $company->auth_method !== AuthMethod::Manual) {
             return null;
         }
@@ -43,7 +43,7 @@ class HandleInertiaRequests extends Middleware
      */
     private function availability(): ?array
     {
-        $company = Company::query()->first();
+        $company = Company::current();
         if ($company === null || $company->environment !== KsefEnvironment::Production) {
             return null;
         }
@@ -98,14 +98,16 @@ class HandleInertiaRequests extends Middleware
             'locales' => config('locales'),
             'translations' => fn () => self::translations(app()->getLocale()),
             'auth' => ['user' => $user === null ? null : ['name' => $user->name, 'email' => $user->email]],
-            'company' => fn () => $user === null ? null : Company::query()->first()?->only(['name', 'nip']),
+            'company' => fn () => $user === null ? null : Company::current()?->only(['id', 'name', 'nip']),
+            // Every company of this installation, for the switcher in the top bar.
+            'companies' => fn () => $user === null ? [] : Company::query()->orderBy('name')->get(['id', 'name', 'nip'])->map(fn (Company $c): array => $c->only(['id', 'name', 'nip']))->all(),
             // The result of the last connection check, shown once.
             'report' => fn () => $request->session()->get('report'),
             'status' => fn () => $request->session()->get('status'),
             'import' => fn () => $request->session()->get('import'),
             'ksefSession' => fn () => self::ksefSession($user),
             'ksefAvailability' => fn () => $user === null ? null : $this->availability(),
-            'unreadPurchases' => fn () => $user === null ? 0 : (Company::query()->first()?->receivedInvoices()->whereNull('read_at')->count() ?? 0),
+            'unreadPurchases' => fn () => $user === null ? 0 : (Company::current()?->receivedInvoices()->whereNull('read_at')->count() ?? 0),
         ];
     }
 }

@@ -76,10 +76,15 @@ class Company extends Model
         return $this->hasMany(KsefToken::class);
     }
 
-    /** The company this installation works for (one for now; several later). */
+    /**
+     * The company the person is working in: the one picked in the switcher (kept in the session), else the first one.
+     * Outside a web request (the queue, the scheduler) there is no session and so no "current" company: those pass ids.
+     */
     public static function current(): ?self
     {
-        return self::query()->first();
+        $id = request()->hasSession() ? request()->session()->get('company_id') : null;
+
+        return ($id === null ? null : self::query()->find($id)) ?? self::query()->orderBy('id')->first();
     }
 
     /**

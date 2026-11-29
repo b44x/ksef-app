@@ -12,6 +12,7 @@ import {
     LogOut,
     Menu,
     Package,
+    Plus,
     Palette,
     Repeat,
     Search,
@@ -96,7 +97,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 /** The teal bar across the top of every page: where you are working (company) and who you are. */
 function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
     const t = useT();
-    const { auth, company, locale, locales, ksefSession } = usePage<SharedProps>().props;
+    const { auth, company, companies, locale, locales, ksefSession } = usePage<SharedProps>().props;
 
     return (
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-gradient-to-r from-hero-from to-hero-to px-4 text-white shadow-sm sm:px-8">
@@ -105,8 +106,32 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
             </button>
             <div className="min-w-0 flex-1">
                 {company && (
-                    <div className="truncate text-sm font-medium">
-                        {company.name} <span className="ml-1 hidden text-white/70 sm:inline">NIP {company.nip}</span>
+                    <div className="flex min-w-0 items-center gap-2">
+                        {companies.length > 1 ? (
+                            <select
+                                aria-label={t('Company')}
+                                value={company.id}
+                                onChange={(e) => router.post('/company/switch', { company_id: Number(e.target.value) })}
+                                className="h-9 max-w-[16rem] truncate rounded-lg border border-white/30 bg-white/10 px-2 text-sm font-medium text-white [&>option]:text-black"
+                            >
+                                {companies.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                    </option>
+                                ))}
+                            </select>
+                        ) : (
+                            <div className="truncate text-sm font-medium">{company.name}</div>
+                        )}
+                        <span className="hidden text-sm text-white/70 sm:inline">NIP {company.nip}</span>
+                        <Link
+                            href="/company/new"
+                            title={t('Add a company')}
+                            aria-label={t('Add a company')}
+                            className="rounded-lg p-1.5 text-white/80 hover:bg-white/15 hover:text-white"
+                        >
+                            <Plus className="size-4" />
+                        </Link>
                     </div>
                 )}
             </div>

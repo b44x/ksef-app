@@ -34,6 +34,11 @@ class PayablesTest extends TestCase
         ]);
     }
 
+    private function paidOn(ReceivedInvoice $invoice): ?string
+    {
+        return ReceivedInvoice::query()->findOrFail($invoice->id)->paid_on?->toDateString();
+    }
+
     public function test_the_due_date_is_read_from_the_invoice(): void
     {
         $this->assertSame('2026-12-15', app(ReadInvoice::class)->summary(PurchaseXml::make(due: '2026-12-15'))['due_date']);
@@ -46,14 +51,14 @@ class PayablesTest extends TestCase
         $this->assertTrue($invoice->isOverdue());
 
         $this->post("/purchases/{$invoice->id}/paid", ['paid_on' => '2026-12-02'])->assertSessionHasNoErrors();
-        $this->assertSame('2026-12-02', ReceivedInvoice::query()->findOrFail($invoice->id)->paid_on?->toDateString());
+        $this->assertSame('2026-12-02', $this->paidOn($invoice));
         $this->assertFalse(ReceivedInvoice::query()->findOrFail($invoice->id)->isOverdue(), 'A paid invoice is not late.');
 
         $this->delete("/purchases/{$invoice->id}/paid");
-        $this->assertNull(ReceivedInvoice::query()->findOrFail($invoice->id)->paid_on);
+        $this->assertNull($this->paidOn($invoice));
 
         $this->post("/purchases/{$invoice->id}/paid");
-        $this->assertSame(now()->toDateString(), ReceivedInvoice::query()->findOrFail($invoice->id)->paid_on?->toDateString(), 'Today by default.');
+        $this->assertSame(now()->toDateString(), $this->paidOn($invoice), 'Today by default.');
 
         $other = Company::create(['name' => 'Other', 'nip' => '7762811692', 'environment' => 'test', 'auth_method' => 'token', 'credentials' => ['token' => 't']]);
         $foreign = $other->receivedInvoices()->create(['ksef_number' => PurchaseXml::ksefNumber(9), 'xml' => '<x/>', 'number' => 'X', 'type' => 'VAT', 'issue_date' => '2026-11-20', 'seller_name' => 'S', 'currency' => 'PLN', 'gross' => '1.00', 'received_at' => now()]);

@@ -71,6 +71,8 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 - [x] Payables: due date of purchase invoices, "mark as paid", unpaid filter, what you owe suppliers on the dashboard
 
+- [x] Several companies in one installation: a switcher in the top bar, add a company, each with its own data, logins, templates and settings
+
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
 - [x] The desktop app starts its own queue worker and scheduler (NativePHP child processes; written from the package API, not yet run in a real installer)
@@ -78,4 +80,4 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [ ] Packaging, signing and notarisation, auto-update
 
 ## Later
-Several companies per installation, accountant access, recurring invoices, payment matching, an API and webhooks.
+Accountant access, an API and webhooks.

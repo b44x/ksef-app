@@ -15,10 +15,11 @@ final class SaveCompany
 {
     /**
      * @param  array<string, mixed>  $data  the validated form
+     * @param  Company|null  $existing  the company being changed; null makes a new one
      */
-    public function __invoke(array $data): Company
+    public function __invoke(array $data, ?Company $existing = null): Company
     {
-        $company = Company::query()->first() ?? new Company;
+        $company = $existing ?? new Company;
         $method = AuthMethod::from($data['auth_method']);
         $environment = KsefEnvironment::from($data['environment']);
         // A login belongs to one environment, one NIP and one way of signing in: change any and the old one is of no use.

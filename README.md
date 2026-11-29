@@ -57,7 +57,7 @@ The totals next to the lines are computed by the SDK as you type, never in the b
 - **Import** contractors and products from a CSV file (the format Excel saves).
 - **Run anywhere**: in a browser (Docker, a server, a NAS) first; as a desktop app for Windows and macOS from the same code.
 
-Designed for one company per installation, with the data model ready for many companies.
+Works for one company or for several in the same installation (a switcher in the top bar): handy for an accountant.
 
 ## Stack
 

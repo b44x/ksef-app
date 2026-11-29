@@ -11,6 +11,7 @@ use App\Ksef\KsefGateway;
 use App\Models\Company;
 use B4x\Ksef\Invoice\PaymentMethod;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,7 +19,7 @@ class CompanyController extends Controller
 {
     public function edit(): Response
     {
-        $company = Company::query()->first();
+        $company = Company::current();
 
         return Inertia::render('Company', [
             // The stored secrets never leave the server: the form only learns that some are saved.
@@ -52,9 +53,37 @@ class CompanyController extends Controller
         ]);
     }
 
-    public function update(CompanyRequest $request, SaveCompany $save, KsefGateway $gateway): RedirectResponse
+    /** The form for another company, next to the ones that exist. */
+    public function create(): Response
+    {
+        return Inertia::render('Company', [
+            'company' => null, 'creating' => true, 'offline' => null, 'notifications' => null, 'defaults' => null, 'mailServer' => null, 'paymentMethods' => [],
+            'environments' => array_map(fn (KsefEnvironment $e): array => ['value' => $e->value, 'label' => $e->label()], KsefEnvironment::cases()),
+            'methods' => array_map(fn (AuthMethod $m): array => ['value' => $m->value, 'label' => $m->label()], AuthMethod::cases()),
+        ]);
+    }
+
+    /** Adds a company and works in it from now on. */
+    public function store(CompanyRequest $request, SaveCompany $save, KsefGateway $gateway): RedirectResponse
     {
         $company = $save($request->validated());
+        $request->session()->put('company_id', $company->id);
+
+        return redirect()->route('company.edit')->with('report', ConnectionCheckController::present($gateway->check($company)));
+    }
+
+    /** Works in another of the companies from now on. */
+    public function switch(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['company_id' => ['required', 'integer', 'exists:companies,id']]);
+        $request->session()->put('company_id', (int) $data['company_id']);
+
+        return redirect()->route('dashboard');
+    }
+
+    public function update(CompanyRequest $request, SaveCompany $save, KsefGateway $gateway): RedirectResponse
+    {
+        $company = $save($request->validated(), Company::current());
 
         return redirect()->route('company.edit')->with('report', ConnectionCheckController::present($gateway->check($company)));
     }

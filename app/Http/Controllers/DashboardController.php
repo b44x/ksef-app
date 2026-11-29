@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function show(): Response|RedirectResponse
     {
-        $company = Company::query()->first();
+        $company = Company::current();
         if ($company === null) {
             return redirect()->route('company.edit');
         }

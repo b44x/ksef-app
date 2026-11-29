@@ -41,6 +41,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'show'])->name('dashboard');
     Route::get('/company', [CompanyController::class, 'edit'])->name('company.edit');
+    Route::get('/company/new', [CompanyController::class, 'create'])->name('company.create');
+    Route::post('/company/new', [CompanyController::class, 'store'])->name('company.store');
+    Route::post('/company/switch', [CompanyController::class, 'switch'])->name('company.switch');
     Route::put('/company', [CompanyController::class, 'update'])->name('company.update');
     Route::get('/company/signin', [KsefSignInController::class, 'show'])->name('signin.show');
     Route::post('/company/signin/request', [KsefSignInController::class, 'request'])->name('signin.request');

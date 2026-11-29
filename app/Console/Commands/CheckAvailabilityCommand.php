@@ -14,13 +14,16 @@ class CheckAvailabilityCommand extends Command
 {
     public function handle(AvailabilityMonitor $monitor): int
     {
-        $company = Company::current();
-        if ($company === null) {
-            return self::SUCCESS;
+        // The answer belongs to an environment, not to a company: ask once for each one in use.
+        $asked = [];
+        foreach (Company::query()->orderBy('id')->get() as $company) {
+            if (isset($asked[$company->environment->value])) {
+                continue;
+            }
+            $availability = $monitor->refresh($company);
+            $asked[$company->environment->value] = true;
+            $this->info("KSeF ({$company->environment->value}): {$availability->state->value}");
         }
-
-        $availability = $monitor->refresh($company);
-        $this->info('KSeF: '.$availability->state->value);
 
         return self::SUCCESS;
     }
