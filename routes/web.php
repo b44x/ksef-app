@@ -107,6 +107,7 @@ Route::middleware(['auth', 'read-only-for-accountants'])->group(function () {
     Route::post('/invoices/{invoice}/convert', [InvoiceController::class, 'convert'])->name('invoices.convert');
     Route::post('/invoices/{invoice}/correct', [InvoiceController::class, 'correct'])->name('invoices.correct');
     Route::post('/invoices/{invoice}/email', [InvoiceEmailController::class, 'store'])->name('invoices.email');
+    Route::get('/invoices/{invoice}/upo.pdf', [InvoiceController::class, 'upoPdf'])->name('invoices.upo-pdf');
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf');
     Route::get('/invoices/{invoice}/xml', [InvoiceController::class, 'xml'])->name('invoices.xml');
     Route::resource('invoices', InvoiceController::class);

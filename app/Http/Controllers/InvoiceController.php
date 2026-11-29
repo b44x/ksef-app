@@ -307,6 +307,30 @@ class InvoiceController extends Controller
         }, $name, ['Content-Type' => 'application/xml; charset=utf-8']);
     }
 
+    /** The UPO as a readable PDF (the signed XML stays the official document). */
+    public function upoPdf(Request $request, Invoice $invoice, KsefGateway $gateway, InvoicePdf $pdf): HttpResponse|RedirectResponse
+    {
+        $this->authorizeOwnership($invoice);
+        abort_unless($invoice->status === InvoiceStatus::Accepted && $invoice->submission() !== null, 404);
+
+        if ($invoice->upo_xml === null) {
+            $upo = $gateway->upo($invoice->company, $invoice->submission());
+            if ($upo === null) {
+                return back()->withErrors(['send' => __('The confirmation (UPO) is not available yet. Try again in a moment.')]);
+            }
+            $invoice->forceFill(['upo_xml' => $upo])->save();
+        }
+        $locale = $request->validate(['lang' => ['nullable', 'in:pl,en']])['lang'] ?? app()->getLocale();
+
+        try {
+            $content = $pdf->renderUpo((string) $invoice->upo_xml, $locale);
+        } catch (\InvalidArgumentException) {
+            return back()->withErrors(['send' => __('This is not a KSeF confirmation of receipt.')]);
+        }
+
+        return response($content, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="UPO-'.preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $invoice->ksef_number).'.pdf"']);
+    }
+
     /** A new draft with the same buyer, series and lines: the way on after a rejection, and a time saver otherwise. */
     public function duplicate(Invoice $invoice): RedirectResponse
     {

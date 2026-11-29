@@ -15,7 +15,7 @@ class ReadOnlyForAccountants
 {
     /** What an accountant may open or do. */
     private const ALLOWED = [
-        'dashboard', 'invoices.index', 'invoices.show', 'invoices.pdf', 'invoices.xml',
+        'dashboard', 'invoices.index', 'invoices.show', 'invoices.pdf', 'invoices.xml', 'invoices.upo-pdf',
         'purchases.index', 'purchases.show', 'purchases.pdf', 'purchases.xml',
         'reports.show', 'reports.register', 'contractors.index', 'products.index', 'series.index',
         'recurring.index', 'audit.index', 'templates.index', 'search',

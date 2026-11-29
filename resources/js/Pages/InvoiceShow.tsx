@@ -6,6 +6,7 @@ import {
     CopyPlus,
     Download,
     FileCheck2,
+    FileText,
     FilePenLine,
     Mail,
     Repeat,
@@ -367,6 +368,17 @@ export default function InvoiceShow({
                                     >
                                         <Download className="size-4" />
                                         {t('Download UPO')}
+                                    </a>
+                                )}
+                                {invoice.status === 'accepted' && (
+                                    <a
+                                        href={`/invoices/${invoice.id}/upo.pdf`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+                                    >
+                                        <FileText className="size-4" />
+                                        {t('UPO as PDF')}
                                     </a>
                                 )}
                             </div>

@@ -32,6 +32,30 @@ final class InvoicePdf
         return (string) $dompdf->output();
     }
 
+    /** The UPO (confirmation of receipt) as a PDF, in the language asked for. */
+    public function renderUpo(string $xml, string $locale): string
+    {
+        $dompdf = new Dompdf((new Options)->set('defaultFont', 'DejaVu Sans')->set('isRemoteEnabled', false)->set('isPhpEnabled', false)->set('chroot', resource_path('views/pdf')));
+        $dompdf->setPaper('A4');
+        $dompdf->loadHtml($this->upoHtml($xml, $locale));
+        $dompdf->render();
+
+        return (string) $dompdf->output();
+    }
+
+    public function upoHtml(string $xml, string $locale): string
+    {
+        $upo = UpoView::parse($xml);
+        $previous = App::getLocale();
+        App::setLocale($locale);
+
+        try {
+            return View::make('pdf.upo', ['upo' => $upo])->render();
+        } finally {
+            App::setLocale($previous);
+        }
+    }
+
     /**
      * The page as HTML: what the PDF is drawn from, and what the tests read.
      *
