@@ -61,6 +61,8 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 - [x] Polish VAT remarks: split payment (MPP), cash accounting, basis for the VAT exemption, GTU group per line
 
+- [x] Mail server settings in the app (encrypted), used for invoices and summaries; MAIL_* stays the fallback
+
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
 - [ ] Manual check that the installers start and work on real Windows and macOS machines

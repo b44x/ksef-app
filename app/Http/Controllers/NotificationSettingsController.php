@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\CompanyMailer;
 use App\Mail\DigestMail;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 /** Where the daily summary goes and what it may contain. The mail server itself is set in the environment (MAIL_*). */
 class NotificationSettingsController extends Controller
@@ -36,7 +36,7 @@ class NotificationSettingsController extends Controller
         }
 
         try {
-            Mail::to($company->notify_email)->send(new DigestMail($company, null));
+            CompanyMailer::for($company)->to($company->notify_email)->send(new DigestMail($company, null));
         } catch (\Throwable $e) {
             return back()->withErrors(['notify' => __('The message could not be sent: :reason', ['reason' => $e->getMessage()])]);
         }

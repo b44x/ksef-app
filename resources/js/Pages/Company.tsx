@@ -3,6 +3,7 @@ import { Check, Download, WifiOff } from 'lucide-react';
 import { Button } from '../Components/Button';
 import ConnectionReport from '../Components/ConnectionReport';
 import { Field, Input, Select, Textarea } from '../Components/Form';
+import { type MailServer, MailServerCard } from '../Components/MailServerCard';
 import { type Defaults, DefaultsCard } from '../Components/DefaultsCard';
 import { type Notifications, NotificationsCard } from '../Components/NotificationsCard';
 import { Alert, Card, PageHeader } from '../Components/Ui';
@@ -29,6 +30,7 @@ interface Props {
     offline: { has: boolean; expires_at: string | null; usable: boolean } | null;
     notifications: Notifications | null;
     defaults: Defaults | null;
+    mailServer: MailServer | null;
     paymentMethods: Option[];
     environments: Option[];
     methods: Option[];
@@ -39,6 +41,7 @@ export default function Company({
     offline,
     notifications,
     defaults,
+    mailServer,
     paymentMethods,
     environments,
     methods,
@@ -263,6 +266,8 @@ export default function Company({
             )}
 
             {company && defaults && <DefaultsCard defaults={defaults} paymentMethods={paymentMethods} />}
+
+            {company && <MailServerCard server={mailServer} companyEmail={company.email} />}
 
             {company && notifications && <NotificationsCard notifications={notifications} />}
 

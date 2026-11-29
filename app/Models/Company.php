@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $purchases_sync_error
  * @property string|null $notify_email
  * @property string|null $logo
+ * @property array{host: string, port: int, encryption: string, username: string|null, password: string|null, from_address: string, from_name: string|null}|null $smtp
  * @property int|null $default_payment_days
  * @property int|null $default_payment_method
  * @property string|null $default_bank_account
@@ -42,7 +43,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $last_digest_at
  */
 #[Fillable(['name', 'nip', 'address_line1', 'address_line2', 'email', 'environment', 'auth_method', 'credentials'])]
-#[Hidden(['credentials', 'offline_certificate'])]
+#[Hidden(['credentials', 'offline_certificate', 'smtp'])]
 class Company extends Model
 {
     /**
@@ -55,6 +56,7 @@ class Company extends Model
             'auth_method' => AuthMethod::class,
             'credentials' => 'encrypted:array',
             'offline_certificate' => 'encrypted:array',
+            'smtp' => 'encrypted:array',
             'offline_certificate_expires_at' => 'datetime',
             'purchases_synced_until' => 'datetime',
             'purchases_synced_at' => 'datetime',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ScopedToCompany;
+use App\Mail\CompanyMailer;
 use App\Mail\InvoiceMail;
 use App\Models\Invoice;
 use App\Models\InvoiceEmail;
@@ -10,7 +11,6 @@ use App\Pdf\InvoicePdf;
 use App\Pdf\InvoiceView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 /** Sends an issued invoice to its buyer by e-mail, as a PDF, and remembers that it did. */
 class InvoiceEmailController extends Controller
@@ -34,7 +34,7 @@ class InvoiceEmailController extends Controller
         $content = $pdf->render($view->sales($invoice), $data['lang'], $invoice->printSettings());
 
         try {
-            Mail::to($data['to'])->send(new InvoiceMail($invoice->company, $data['subject'], $data['message'], $content, $name));
+            CompanyMailer::for($invoice->company)->to($data['to'])->send(new InvoiceMail($invoice->company, $data['subject'], $data['message'], $content, $name));
         } catch (\Throwable $e) {
             return back()->withErrors(['email' => __('The message could not be sent: :reason', ['reason' => $e->getMessage()])]);
         }

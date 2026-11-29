@@ -31,7 +31,7 @@
     "Warning": "Ostrzeżenie",
     "Failed": "Błąd",
     "Skipped": "Pominięto",
-    "Login": "Logowanie",
+    "Login": "Login",
     "Invoices": "Dokumenty",
     "Settings": "Ustawienia",
     "Certificate and private key (PEM)": "Certyfikat i klucz prywatny (PEM)",
@@ -600,5 +600,18 @@
     "Basis for the VAT exemption": "Podstawa zwolnienia z VAT",
     "The provision of the law or the contract, as the exemption (rate \"zw\") requires.": "Przepis prawa lub umowy, którego wymaga zwolnienie (stawka „zw”).",
     "I use cash accounting (the VAT is due when paid)": "Rozliczam się metodą kasową (VAT należny po zapłacie)",
-    "Cash accounting": "Metoda kasowa"
+    "Cash accounting": "Metoda kasowa",
+    "The mail server was removed; the one from the environment is used.": "Serwer poczty został usunięty; używany jest ten ze środowiska.",
+    "The mail server was saved.": "Serwer poczty został zapisany.",
+    "Mail server": "Serwer poczty",
+    "Invoices and summaries are sent through it. Leave it unset to use the server settings (MAIL_*).": "Faktury i podsumowania są wysyłane przez niego. Zostaw puste, aby użyć ustawień serwera (MAIL_*).",
+    "Server": "Serwer",
+    "Port": "Port",
+    "Encryption": "Szyfrowanie",
+    "None": "Brak",
+    "Saved. Leave empty to keep it.": "Zapisane. Zostaw puste, aby je zachować.",
+    "Sender address": "Adres nadawcy",
+    "Sender name": "Nazwa nadawcy",
+    "Empty: the company name.": "Puste: nazwa firmy.",
+    "Remove the mail server?": "Usunąć serwer poczty?"
 }

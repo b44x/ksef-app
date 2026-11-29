@@ -2,13 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\CompanyMailer;
 use App\Mail\DigestMail;
 use App\Models\Company;
 use App\Notifications\BuildDigest;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Mail;
 
 #[Signature('ksef:send-digest')]
 #[Description('E-mail each company with a notification address what needs attention: offline deadlines, new purchases, rejections')]
@@ -25,7 +25,7 @@ class SendDigestCommand extends Command
             }
 
             try {
-                Mail::to((string) $company->notify_email)->send(new DigestMail($company, $digest));
+                CompanyMailer::for($company)->to((string) $company->notify_email)->send(new DigestMail($company, $digest));
             } catch (\Throwable $e) {
                 // A broken mail server must not stop the others, and the news stays news: the date does not move.
                 $this->error("{$company->name}: {$e->getMessage()}");

@@ -42,6 +42,11 @@ class CompanyController extends Controller
                 'cash_accounting' => $company->default_cash_accounting,
             ],
             'paymentMethods' => array_map(fn (PaymentMethod $m): array => ['value' => (string) $m->value, 'label' => __(PaymentLabel::of($m))], PaymentMethod::cases()),
+            'mailServer' => $company === null ? null : ($company->smtp === null ? null : [
+                'host' => $company->smtp['host'], 'port' => $company->smtp['port'], 'encryption' => $company->smtp['encryption'],
+                'username' => $company->smtp['username'] ?? '', 'has_password' => $company->smtp['password'] !== null,
+                'from_address' => $company->smtp['from_address'], 'from_name' => $company->smtp['from_name'] ?? '',
+            ]),
             'environments' => array_map(fn (KsefEnvironment $e): array => ['value' => $e->value, 'label' => $e->label()], KsefEnvironment::cases()),
             'methods' => array_map(fn (AuthMethod $m): array => ['value' => $m->value, 'label' => $m->label()], AuthMethod::cases()),
         ]);

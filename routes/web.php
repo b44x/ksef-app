@@ -13,6 +13,7 @@ use App\Http\Controllers\KsefSignInController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\MailServerController;
 use App\Http\Controllers\NotificationSettingsController;
 use App\Http\Controllers\NumberingSeriesController;
 use App\Http\Controllers\OfflineCertificateController;
@@ -61,6 +62,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/templates/{template}/default', [TemplateController::class, 'makeDefault'])->name('templates.default');
     Route::delete('/templates/{template}', [TemplateController::class, 'destroy'])->name('templates.destroy');
     Route::put('/company/defaults', [InvoiceDefaultsController::class, 'update'])->name('defaults.update');
+    Route::put('/company/mail-server', [MailServerController::class, 'update'])->name('mail-server.update');
     Route::put('/company/notifications', [NotificationSettingsController::class, 'update'])->name('notifications.update');
     Route::post('/company/notifications/test', [NotificationSettingsController::class, 'test'])->name('notifications.test');
     Route::post('/company/offline-certificate', [OfflineCertificateController::class, 'store'])->name('offline-certificate.store');
