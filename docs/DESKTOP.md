@@ -39,3 +39,11 @@ The workflow takes these from repository secrets once they exist. Never commit t
 - The build says "INSECURE BUILD: secure app bundle not found": the PHP source ships readable inside the app. That is fine
   for an open-source project; NativePHP's secure bundle is optional.
 - Automatic updates need a provider (GitHub releases, S3) configured under `updater` in `config/nativephp.php`.
+
+## Background work in the desktop app
+
+The app starts two child processes with itself (see `NativeAppServiceProvider`): `queue:work` (sending to KSeF, polling the
+verdict, synchronising purchase invoices) and `schedule:work` (availability check, purchases every 15 minutes, recurring
+invoices at 05:00, the daily e-mail at 07:30). They run while the app is open, so a recurring invoice is made the next time
+the app is started after its date. **This was written from the NativePHP API and has not yet been run in a real installer:
+please check on macOS/Windows that a sent invoice leaves the "Sending" state.**

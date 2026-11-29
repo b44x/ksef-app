@@ -65,6 +65,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
+- [x] The desktop app starts its own queue worker and scheduler (NativePHP child processes; written from the package API, not yet run in a real installer)
 - [ ] Manual check that the installers start and work on real Windows and macOS machines
 - [ ] Packaging, signing and notarisation, auto-update
 
