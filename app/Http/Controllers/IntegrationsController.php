@@ -27,7 +27,7 @@ class IntegrationsController extends Controller
 
         return Inertia::render('Integrations', [
             'tokens' => ApiToken::query()->where('company_id', $company->id)->orderByDesc('id')->get()->map(fn (ApiToken $t): array => [
-                'id' => $t->id, 'name' => $t->name, 'prefix' => $t->prefix, 'last_used_at' => $t->last_used_at?->toIso8601String(), 'created_at' => $t->created_at?->toIso8601String(),
+                'id' => $t->id, 'name' => $t->name, 'prefix' => $t->prefix, 'can_write' => $t->can_write, 'last_used_at' => $t->last_used_at?->toIso8601String(), 'created_at' => $t->created_at?->toIso8601String(),
             ])->all(),
             // The plain token is shown once, right after it was made.
             'newToken' => $request->session()->get('new_token'),
@@ -44,10 +44,10 @@ class IntegrationsController extends Controller
     {
         $company = Company::current();
         abort_if($company === null, 404);
-        $data = $request->validate(['name' => ['required', 'string', 'max:80']]);
+        $data = $request->validate(['name' => ['required', 'string', 'max:80'], 'can_write' => ['sometimes', 'boolean']]);
 
-        ['plain' => $plain] = ApiToken::issue($company, $data['name']);
-        Audit::record('api_token.created', $company->id, $data['name']);
+        ['plain' => $plain] = ApiToken::issue($company, $data['name'], (bool) ($data['can_write'] ?? false));
+        Audit::record('api_token.created', $company->id, $data['name'].(($data['can_write'] ?? false) ? ' (may create drafts)' : ''));
 
         return back()->with('new_token', $plain);
     }

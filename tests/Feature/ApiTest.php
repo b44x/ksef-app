@@ -88,7 +88,7 @@ class ApiTest extends TestCase
 
     public function test_the_api_is_read_only_and_a_revoked_token_stops_working(): void
     {
-        $this->postJson('/api/v1/invoices', [], $this->auth())->assertStatus(405);
+        $this->postJson('/api/v1/invoices', [], $this->auth())->assertForbidden();
         $this->deleteJson('/api/v1/contractors', [], $this->auth())->assertStatus(405);
 
         ApiToken::query()->delete();
@@ -119,5 +119,60 @@ class ApiTest extends TestCase
 
         $this->get('/integrations')->assertForbidden();
         $this->post('/integrations/tokens', ['name' => 'x'])->assertForbidden();
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    private function draft(array $extra = []): array
+    {
+        return ['buyer' => ['name' => 'Nowy Klient', 'nip' => '5260250995', 'address_line1' => 'ul. Prosta 1, Warszawa'], 'lines' => [['name' => 'Usługa', 'quantity' => '2', 'unit_net_price' => '50.00', 'vat_rate' => '23']], ...$extra];
+    }
+
+    public function test_a_write_token_creates_a_draft_with_the_company_defaults_and_never_issues_it(): void
+    {
+        $this->company->forceFill(['default_payment_days' => 14, 'default_bank_account' => '61109010140000071219812874'])->save();
+        $write = ApiToken::issue($this->company, 'Shop', true)['plain'];
+
+        $response = $this->postJson('/api/v1/invoices', $this->draft(['issue_date' => '2026-12-01']), $this->auth($write))->assertCreated();
+
+        $response->assertJsonPath('data.status', 'draft')->assertJsonPath('data.due_date', '2026-12-15')->assertJsonPath('data.buyer.name', 'Nowy Klient')->assertJsonPath('data.lines.0.name', 'Usługa');
+        $invoice = Invoice::query()->findOrFail($response->json('data.id'));
+        $this->assertTrue($invoice->isDraft());
+        $this->assertNull($invoice->number, 'A draft has no number until a person issues it.');
+        $this->assertSame('61109010140000071219812874', $invoice->bank_account);
+    }
+
+    public function test_a_buyer_known_by_nip_is_reused_and_a_bad_draft_is_refused(): void
+    {
+        $write = ApiToken::issue($this->company, 'Shop', true)['plain'];
+        $before = $this->company->contractors()->count();
+
+        $this->postJson('/api/v1/invoices', $this->draft(['buyer' => ['name' => 'Acme again', 'nip' => '7762811692', 'address_line1' => 'x']]), $this->auth($write))->assertCreated()->assertJsonPath('data.buyer.name', 'Acme');
+        $this->assertSame($before, $this->company->contractors()->count());
+
+        $this->postJson('/api/v1/invoices', ['lines' => []], $this->auth($write))->assertUnprocessable()->assertJsonValidationErrors(['lines', 'contractor_id']);
+        $this->postJson('/api/v1/invoices', $this->draft(['lines' => [['name' => 'x', 'quantity' => '1', 'unit_net_price' => '1', 'vat_rate' => '99']]]), $this->auth($write))->assertUnprocessable()->assertJsonValidationErrors('lines.0.vat_rate');
+    }
+
+    public function test_a_draft_cannot_be_made_for_another_companys_contractor(): void
+    {
+        $other = Company::create(['name' => 'Other', 'nip' => '7762811692', 'environment' => 'test', 'auth_method' => 'manual']);
+        $foreign = $other->contractors()->create(['name' => 'Secret', 'country' => 'PL', 'address_line1' => 'y']);
+        $write = ApiToken::issue($this->company, 'Shop', true)['plain'];
+
+        $this->postJson('/api/v1/invoices', $this->draft(['buyer' => null, 'contractor_id' => $foreign->id]), $this->auth($write))->assertUnprocessable()->assertJsonValidationErrors('contractor_id');
+    }
+
+    public function test_the_owner_chooses_whether_a_token_may_create_drafts(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->post('/integrations/tokens', ['name' => 'Sklep', 'can_write' => true]);
+        $this->post('/integrations/tokens', ['name' => 'Raporty']);
+
+        $this->assertTrue(ApiToken::query()->where('name', 'Sklep')->firstOrFail()->can_write);
+        $this->assertFalse(ApiToken::query()->where('name', 'Raporty')->firstOrFail()->can_write);
     }
 }

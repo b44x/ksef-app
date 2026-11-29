@@ -755,5 +755,8 @@
     "Add": "Dodaj",
     "GTU code": "Kod GTU",
     "Copied to the invoice line when you pick this product.": "Trafia do pozycji faktury po wybraniu tego produktu.",
-    "Package for the accountant (ZIP)": "Paczka dla księgowego (ZIP)"
+    "Package for the accountant (ZIP)": "Paczka dla księgowego (ZIP)",
+    "May create drafts": "Może tworzyć szkice",
+    "drafts": "szkice",
+    "Access to this company: read invoices, contractors, products and purchases; a token may also create drafts.": "Dostęp do tej firmy: odczyt faktur, kontrahentów, towarów i zakupów; token może też tworzyć szkice."
 }

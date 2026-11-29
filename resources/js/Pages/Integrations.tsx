@@ -10,7 +10,14 @@ import AppLayout from '../Layouts/AppLayout';
 import type { SharedProps } from '../types';
 
 interface Props {
-    tokens: { id: number; name: string; prefix: string; last_used_at: string | null; created_at: string | null }[];
+    tokens: {
+        id: number;
+        name: string;
+        prefix: string;
+        can_write: boolean;
+        last_used_at: string | null;
+        created_at: string | null;
+    }[];
     newToken: string | null;
     webhooks: {
         id: number;
@@ -29,7 +36,7 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
     const t = useT();
     const { errors } = usePage<SharedProps>().props as SharedProps & { errors: Record<string, string> };
     const [adding, setAdding] = useState(false);
-    const tokenForm = useForm({ name: '' });
+    const tokenForm = useForm({ name: '', can_write: false });
     const hookForm = useForm({ url: '', events: ['invoice.accepted', 'invoice.rejected'] as string[] });
     const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '—');
 
@@ -63,7 +70,9 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
 
             <Card
                 title={t('API tokens')}
-                description={t('Read-only access to this company: invoices, contractors, products and purchases.')}
+                description={t(
+                    'Access to this company: read invoices, contractors, products and purchases; a token may also create drafts.',
+                )}
                 className="mb-6"
             >
                 <form
@@ -82,6 +91,14 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
                         onChange={(e) => tokenForm.setData('name', e.target.value)}
                         aria-label={t('Name')}
                     />
+                    <label className="flex shrink-0 items-center gap-2 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={tokenForm.data.can_write}
+                            onChange={(e) => tokenForm.setData('can_write', e.target.checked)}
+                        />
+                        {t('May create drafts')}
+                    </label>
                     <Button type="submit" disabled={tokenForm.processing || tokenForm.data.name.trim() === ''}>
                         <Plus className="size-4" />
                         {t('Make a token')}
@@ -101,7 +118,9 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
                             {tokens.map((k) => (
                                 <tr key={k.id}>
                                     <td className="font-medium">{k.name}</td>
-                                    <td className="font-mono text-sm text-muted">{k.prefix}…</td>
+                                    <td className="font-mono text-sm text-muted">
+                                        {k.prefix}…{k.can_write && <Badge tone="warning">{t('drafts')}</Badge>}
+                                    </td>
                                     <td className="tabular-nums text-muted">{when(k.last_used_at)}</td>
                                     <td className="text-right">
                                         <Button
@@ -125,7 +144,8 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
                 )}
                 <pre className="mt-4 overflow-auto rounded-lg bg-surface-muted p-3 font-mono text-xs leading-relaxed">
                     {`curl -H "Authorization: Bearer <token>" ${apiBase}/invoices?filter=unpaid
-GET /invoices  /invoices/{id}  /invoices/{id}/pdf  /contractors  /products  /purchases`}
+GET /invoices  /invoices/{id}  /invoices/{id}/pdf  /contractors  /products  /purchases
+POST /invoices (a draft; needs a token that may create drafts)`}
                 </pre>
             </Card>
 

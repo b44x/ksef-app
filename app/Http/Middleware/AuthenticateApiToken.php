@@ -23,6 +23,7 @@ class AuthenticateApiToken
             $token->forceFill(['last_used_at' => now()])->save();
         }
         app()->instance('api.company', $token->company);
+        $request->attributes->set('api.can_write', $token->can_write);
 
         return $next($request);
     }

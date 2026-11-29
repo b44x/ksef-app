@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
  * @property string $name
  * @property string $token_hash
  * @property string $prefix
+ * @property bool $can_write
  * @property Carbon|null $last_used_at
  */
 class ApiToken extends Model
@@ -21,7 +22,7 @@ class ApiToken extends Model
     protected $guarded = [];
 
     /** @var array<string, string> */
-    protected $casts = ['last_used_at' => 'datetime'];
+    protected $casts = ['last_used_at' => 'datetime', 'can_write' => 'boolean'];
 
     /**
      * @return BelongsTo<Company, $this>
@@ -36,10 +37,10 @@ class ApiToken extends Model
      *
      * @return array{token: ApiToken, plain: string}
      */
-    public static function issue(Company $company, string $name): array
+    public static function issue(Company $company, string $name, bool $canWrite = false): array
     {
         $plain = 'ksef_'.Str::random(40);
-        $token = new self(['name' => $name, 'token_hash' => self::hash($plain), 'prefix' => substr($plain, 0, 10)]);
+        $token = new self(['name' => $name, 'token_hash' => self::hash($plain), 'prefix' => substr($plain, 0, 10), 'can_write' => $canWrite]);
         $token->company_id = $company->id;
         $token->save();
 

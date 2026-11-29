@@ -49,7 +49,7 @@ The totals next to the lines are computed by the SDK as you type, never in the b
 - **Suppliers**: due dates of purchase invoices, "mark as paid", and what you still owe on the dashboard.
 - **Bank statement import**: upload the CSV from your bank and confirm the suggested payments.
 - **For your accountant**: a read-only account, the sales register as CSV and a ZIP of the period (registers, XML, PDF).
-- **API and webhooks**: read-only `/api/v1` with per-company tokens and signed webhooks (Integrations page).
+- **API and webhooks**: `/api/v1` with per-company tokens (read, or read and create drafts) and signed webhooks (Integrations page).
 - **Audit log** of what happened to the books and settings, with who and when.
 - **Advance and final invoices** (ZAL/ROZ), with the final one showing only what remains to pay.
 - **Proforma** invoices that turn into VAT invoices in one click.
