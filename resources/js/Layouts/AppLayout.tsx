@@ -13,13 +13,15 @@ import {
     Package,
     Palette,
     Repeat,
+    Search,
     ScrollText,
     Users,
     X,
 } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { AvailabilityBanner } from '../Components/AvailabilityBanner';
 import { Footer } from '../Components/Footer';
+import { QuickSearch } from '../Components/QuickSearch';
 import { Toast } from '../Components/Toast';
 import { useT } from '../i18n';
 import type { SharedProps } from '../types';
@@ -90,7 +92,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /** The teal bar across the top of every page: where you are working (company) and who you are. */
-function TopBar({ onMenu }: { onMenu: () => void }) {
+function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
     const t = useT();
     const { auth, company, locale, locales, ksefSession } = usePage<SharedProps>().props;
 
@@ -106,6 +108,16 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
                     </div>
                 )}
             </div>
+            <button
+                type="button"
+                onClick={onSearch}
+                aria-label={t('Search')}
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-white/15 px-3 text-sm hover:bg-white/25"
+            >
+                <Search className="size-4" aria-hidden />
+                <span className="hidden sm:inline">{t('Search')}</span>
+                <kbd className="hidden rounded bg-white/20 px-1.5 text-xs md:inline">⌘K</kbd>
+            </button>
             {ksefSession && (
                 <Link
                     href="/company/signin"
@@ -152,7 +164,20 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 
 export default function AppLayout({ children }: { children: ReactNode }) {
     const [open, setOpen] = useState(false);
+    const [searching, setSearching] = useState(false);
     const t = useT();
+
+    // ⌘K (Ctrl+K) opens the quick search from anywhere.
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setSearching(true);
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
 
     return (
         <div className="min-h-screen">
@@ -179,12 +204,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             )}
 
             <div className="lg:pl-60">
-                <TopBar onMenu={() => setOpen(true)} />
+                <TopBar onMenu={() => setOpen(true)} onSearch={() => setSearching(true)} />
                 <AvailabilityBanner />
                 <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">{children}</main>
                 <Footer className="border-t border-border px-4 py-6 sm:px-8" />
             </div>
             <Toast />
+            <QuickSearch open={searching} onClose={() => setSearching(false)} />
         </div>
     );
 }

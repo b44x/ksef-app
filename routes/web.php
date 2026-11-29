@@ -23,6 +23,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RecurringController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TemplateController;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +53,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/recurring/{recurring}', [RecurringController::class, 'update'])->name('recurring.update');
     Route::post('/recurring/{recurring}/run', [RecurringController::class, 'run'])->name('recurring.run');
     Route::delete('/recurring/{recurring}', [RecurringController::class, 'destroy'])->name('recurring.destroy');
+    Route::get('/search', SearchController::class)->name('search');
     Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('/backup', [BackupController::class, 'download'])->name('backup.download');
     Route::get('/reports', [ReportController::class, 'show'])->name('reports.show');

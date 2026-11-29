@@ -65,6 +65,8 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 - [x] Contractor list shows how many invoices each buyer has and what they still owe
 
+- [x] Quick search (⌘K / Ctrl+K) across invoices, purchases, contractors and products
+
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
 - [x] The desktop app starts its own queue worker and scheduler (NativePHP child processes; written from the package API, not yet run in a real installer)
