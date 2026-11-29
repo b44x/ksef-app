@@ -57,7 +57,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [ ] Foreign-currency invoices in the VAT report (sums in PLN)
 
 - [x] Proforma invoices: own numbering, PDF and e-mail, never sent to KSeF, one click to make the VAT invoice from it
-- [ ] Advance and settlement invoices (the SDK supports them)
+- [x] Advance (ZAL) and final (ROZ) invoices: tax taken out of the payment, the advance recorded as paid, the final invoice shows what remains (both accepted by KSeF TEST)
 
 - [x] Polish VAT remarks: split payment (MPP), cash accounting, basis for the VAT exemption, GTU group per line
 

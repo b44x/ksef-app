@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -23,6 +24,9 @@ use Illuminate\Support\Carbon;
  * @property int|null $recurring_invoice_id
  * @property int|null $corrects_invoice_id
  * @property string $kind
+ * @property string|null $advance_amount
+ * @property string|null $advance_rate
+ * @property Carbon|null $advance_paid_on
  * @property bool $split_payment
  * @property bool $cash_accounting
  * @property string|null $exemption_basis
@@ -64,7 +68,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $sent_at
  * @property Carbon|null $accepted_at
  */
-#[Fillable(['contractor_id', 'numbering_series_id', 'issue_date', 'sale_date', 'due_date', 'payment_method', 'bank_account', 'notes', 'invoice_template_id', 'correction_reason', 'correction_type', 'currency', 'exchange_rate', 'exchange_rate_date', 'kind', 'split_payment', 'cash_accounting', 'exemption_basis'])]
+#[Fillable(['contractor_id', 'numbering_series_id', 'issue_date', 'sale_date', 'due_date', 'payment_method', 'bank_account', 'notes', 'invoice_template_id', 'correction_reason', 'correction_type', 'currency', 'exchange_rate', 'exchange_rate_date', 'kind', 'split_payment', 'cash_accounting', 'exemption_basis', 'advance_amount', 'advance_rate', 'advance_paid_on'])]
 class Invoice extends Model
 {
     /** A new invoice is a draft, whether or not it has been read back from the database yet. */
@@ -80,6 +84,8 @@ class Invoice extends Model
             'issue_date' => 'date',
             'sale_date' => 'date',
             'due_date' => 'date',
+            'advance_amount' => 'decimal:2',
+            'advance_paid_on' => 'date',
             'split_payment' => 'boolean',
             'cash_accounting' => 'boolean',
             'exchange_rate' => 'decimal:6',
@@ -160,6 +166,32 @@ class Invoice extends Model
         return $this->belongsTo(self::class, 'converted_from_id');
     }
 
+    public function isAdvance(): bool
+    {
+        return $this->kind === 'advance';
+    }
+
+    public function isSettlement(): bool
+    {
+        return $this->kind === 'settlement';
+    }
+
+    /**
+     * The advance invoices a settlement invoice settles.
+     *
+     * @return BelongsToMany<Invoice, $this>
+     */
+    public function advances(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'invoice_advances', 'invoice_id', 'advance_id');
+    }
+
+    /** An accepted VAT-kind advance invoice can be settled by a final invoice. */
+    public function canBeSettled(): bool
+    {
+        return $this->isAdvance() && $this->status === InvoiceStatus::Accepted && $this->ksef_number !== null;
+    }
+
     public function isCorrection(): bool
     {
         return $this->corrects_invoice_id !== null;
@@ -168,7 +200,7 @@ class Invoice extends Model
     /** Only an invoice KSeF accepted can be corrected (a correction is sent after the original has its number), and a correction is not corrected itself: the original is. */
     public function canBeCorrected(): bool
     {
-        return $this->status === InvoiceStatus::Accepted && $this->ksef_number !== null && ! $this->isCorrection();
+        return $this->status === InvoiceStatus::Accepted && $this->ksef_number !== null && ! $this->isCorrection() && $this->kind === 'vat';
     }
 
     /**

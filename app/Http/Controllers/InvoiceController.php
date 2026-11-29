@@ -30,6 +30,7 @@ use App\Pdf\InvoiceView;
 use B4x\Ksef\Invoice\Gtu;
 use B4x\Ksef\Invoice\PaymentMethod;
 use B4x\Ksef\Invoice\VatRate;
+use B4x\Ksef\Support\Decimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -86,7 +87,7 @@ class InvoiceController extends Controller
             return redirect()->route('invoices.edit', $invoice);
         }
 
-        $invoice->load(['lines', 'series', 'corrections', 'corrected', 'contractor', 'emails', 'convertedFrom']);
+        $invoice->load(['lines', 'series', 'corrections', 'corrected', 'contractor', 'emails', 'convertedFrom', 'advances']);
         $lines = $invoice->lines->map(fn ($l): array => [
             'name' => $l->name,
             'unit' => $l->unit ?? '',
@@ -104,6 +105,9 @@ class InvoiceController extends Controller
             'invoice' => [
                 'id' => $invoice->id,
                 'kind' => $invoice->kind,
+                'advance' => $invoice->isAdvance() ? ['amount' => $invoice->advance_amount, 'rate' => $invoice->advance_rate, 'paid_on' => $invoice->advance_paid_on?->toDateString(), 'can_settle' => $invoice->canBeSettled()] : null,
+                'settles' => $invoice->isSettlement() ? $invoice->advances->map(fn (Invoice $a): array => ['id' => $a->id, 'number' => $a->number, 'amount' => $a->advance_amount])->values()->all() : [],
+                'settled_by' => Invoice::query()->whereHas('advances', fn ($q) => $q->where('advance_id', $invoice->id))->get(['id', 'number'])->map(fn (Invoice $i): array => ['id' => $i->id, 'number' => $i->number])->all(),
                 'split_payment' => $invoice->split_payment,
                 'cash_accounting' => $invoice->cash_accounting,
                 'exemption_basis' => $invoice->exemption_basis,
@@ -389,6 +393,40 @@ class InvoiceController extends Controller
         return redirect()->route('invoices.edit', $draft)->with('status', __('A VAT invoice draft was made from :number.', ['number' => (string) $invoice->number]));
     }
 
+    /** A settlement (final) invoice draft for an accepted advance invoice: the same buyer and currency, the advance already chosen. */
+    public function settle(Invoice $invoice): RedirectResponse
+    {
+        $this->authorizeOwnership($invoice);
+        abort_unless($invoice->canBeSettled(), 403);
+
+        $draft = DB::transaction(function () use ($invoice): Invoice {
+            $series = $invoice->company->numberingSeries()->where('is_default', true)->first() ?? $invoice->series;
+            $draft = new Invoice([
+                'contractor_id' => $invoice->contractor_id,
+                'numbering_series_id' => $series->id,
+                'issue_date' => now()->toDateString(),
+                'sale_date' => now()->toDateString(),
+                'currency' => $invoice->currency,
+                'exchange_rate' => $invoice->exchange_rate,
+                'exchange_rate_date' => $invoice->exchange_rate_date?->toDateString(),
+                'payment_method' => $invoice->payment_method,
+                'bank_account' => $invoice->bank_account,
+                'invoice_template_id' => $invoice->invoice_template_id,
+                'kind' => 'settlement',
+            ]);
+            $draft->company_id = $invoice->company_id;
+            $draft->save();
+            $draft->advances()->attach($invoice->id);
+            foreach ($invoice->lines as $line) {
+                $draft->lines()->create($line->only(['position', 'name', 'unit', 'quantity', 'unit_net_price', 'vat_rate', 'gtu']));
+            }
+
+            return $draft;
+        });
+
+        return redirect()->route('invoices.edit', $draft)->with('status', __('A final invoice draft was made for :number.', ['number' => (string) $invoice->number]));
+    }
+
     /** A draft correction of an accepted invoice, starting from the lines as they stand. An unfinished one is continued, not doubled. */
     public function correct(Invoice $invoice): RedirectResponse
     {
@@ -460,10 +498,11 @@ class InvoiceController extends Controller
         abort_if($company === null, 404);
 
         $invoice = DB::transaction(function () use ($request, $company): Invoice {
-            $invoice = new Invoice($request->safe()->except('lines'));
+            $invoice = new Invoice($request->safe()->except(['lines', 'advance_ids']));
             $invoice->company()->associate($company);
             $invoice->save();
             $this->saveLines($invoice, $request->validated('lines'));
+            $invoice->advances()->sync($invoice->isSettlement() ? ($request->validated('advance_ids') ?? []) : []);
 
             return $invoice;
         });
@@ -477,7 +516,7 @@ class InvoiceController extends Controller
         abort_unless($invoice->isDraft(), 403);
 
         DB::transaction(function () use ($request, $invoice): void {
-            $data = $request->safe()->except(['lines', 'kind']); // what an invoice is does not change after it is made
+            $data = $request->safe()->except(['lines', 'kind', 'advance_ids']); // what an invoice is does not change after it is made
             if ($invoice->isCorrection()) {
                 // A correction is about the same sale: the buyer and the series do not change.
                 $data['contractor_id'] = $invoice->contractor_id;
@@ -487,6 +526,9 @@ class InvoiceController extends Controller
             $invoice->update($data);
             $invoice->lines()->delete();
             $this->saveLines($invoice, $request->validated('lines'));
+            if ($invoice->isSettlement()) {
+                $invoice->advances()->sync($request->validated('advance_ids') ?? []);
+            }
         });
 
         return redirect()->route('invoices.edit', $invoice)->with('status', __('Draft saved.'));
@@ -508,6 +550,11 @@ class InvoiceController extends Controller
             'currency' => ['nullable', 'string', 'size:3'],
             'invoice_id' => ['nullable', 'integer'],
             'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'decimal:0,6'],
+            'kind' => ['nullable', 'in:vat,proforma,advance,settlement'],
+            'advance_amount' => ['nullable', 'numeric', 'gt:0', 'decimal:0,2'],
+            'advance_rate' => ['nullable', Rule::enum(VatRate::class)],
+            'advance_ids' => ['nullable', 'array'],
+            'advance_ids.*' => ['integer'],
             'lines' => ['present', 'array', 'max:1000'],
             ...InvoiceRequest::lineRules('lines.*.'),
         ]);
@@ -520,6 +567,26 @@ class InvoiceController extends Controller
         }
 
         $currency = $data['currency'] ?? 'PLN';
+        $rate = $currency === 'PLN' ? null : ($data['exchange_rate'] ?? null);
+
+        if (($data['kind'] ?? null) === 'advance') {
+            if (! isset($data['advance_amount'], $data['advance_rate'])) {
+                return response()->json(['message' => 'incomplete'], 422);
+            }
+
+            return response()->json(Totals::advance((string) $data['advance_amount'], (string) $data['advance_rate'], $currency, $rate === null ? null : (string) $rate));
+        }
+
+        if (($data['kind'] ?? null) === 'settlement') {
+            $totals = Totals::of($data['lines'], $currency, [], $rate === null ? null : (string) $rate);
+            $paid = Decimal::zero();
+            foreach (Invoice::query()->where('company_id', Company::current()?->id)->whereIn('id', $data['advance_ids'] ?? [])->get() as $advance) {
+                $paid = $paid->add(Decimal::of((string) $advance->advance_amount));
+            }
+            $left = Decimal::of($totals['gross'])->subtract($paid);
+
+            return response()->json($totals + ['advances_paid' => $paid->toString(2), 'to_pay' => ($left->isNegative() ? Decimal::zero() : $left)->toString(2)]);
+        }
 
         return response()->json(Totals::of($data['lines'], $currency, $before, $currency === 'PLN' ? null : ($data['exchange_rate'] ?? null)));
     }
@@ -543,6 +610,10 @@ class InvoiceController extends Controller
                 'split_payment' => $invoice->split_payment,
                 'cash_accounting' => $invoice->cash_accounting,
                 'exemption_basis' => $invoice->exemption_basis ?? '',
+                'advance_amount' => $invoice->advance_amount === null ? '' : SdkInvoiceFactory::trim($invoice->advance_amount),
+                'advance_rate' => $invoice->advance_rate ?? '23',
+                'advance_paid_on' => $invoice->advance_paid_on?->toDateString() ?? '',
+                'advance_ids' => $invoice->advances->pluck('id')->all(),
                 'lines' => $invoice->lines->map(fn ($l): array => [
                     'name' => $l->name,
                     'unit' => $l->unit ?? '',
@@ -592,6 +663,7 @@ class InvoiceController extends Controller
             'contractors' => $company->contractors()->orderBy('name')->get(['id', 'name', 'nip', 'address_line1', 'address_line2', 'country']),
             'series' => $company->numberingSeries()->orderBy('name')->get(['id', 'name']),
             'products' => $company->products()->orderBy('name')->get(['id', 'name', 'unit', 'net_price', 'vat_rate']),
+            'advanceCandidates' => $company->invoices()->where('kind', 'advance')->where('status', InvoiceStatus::Accepted)->whereNotNull('ksef_number')->with('contractor:id,name')->orderByDesc('issue_date')->get()->map(fn (Invoice $a): array => ['id' => $a->id, 'number' => $a->number, 'contractor_id' => $a->contractor_id, 'currency' => $a->currency, 'amount' => $a->advance_amount])->all(),
             'currencies' => Currencies::CODES,
             'gtuCodes' => array_map(static fn (Gtu $g): string => $g->value, Gtu::cases()),
             'vatRates' => array_map(static fn (VatRate $r): string => $r->value, VatRate::cases()),

@@ -26,7 +26,15 @@ function completeLines(lines: InvoiceLineForm[]) {
  */
 export function useTotals(
     lines: InvoiceLineForm[],
-    options: { invoiceId?: number; currency?: string; rate?: string } = {},
+    options: {
+        invoiceId?: number;
+        currency?: string;
+        rate?: string;
+        kind?: string;
+        advanceAmount?: string;
+        advanceRate?: string;
+        advanceIds?: number[];
+    } = {},
 ): TotalsPreview | null {
     const [totals, setTotals] = useState<TotalsPreview | null>(null);
     const rate = options.rate?.trim().replace(',', '.');
@@ -35,8 +43,17 @@ export function useTotals(
         invoice_id: options.invoiceId,
         currency: options.currency,
         exchange_rate: rate && /^\d+(\.\d{1,6})?$/.test(rate) ? rate : undefined,
+        kind: options.kind,
+        advance_amount:
+            options.advanceAmount && /^\d+(\.\d{1,2})?$/.test(options.advanceAmount)
+                ? options.advanceAmount
+                : undefined,
+        advance_rate: options.advanceRate,
+        advance_ids: options.advanceIds,
     });
-    const hasLines = completeLines(lines).length > 0;
+    const hasLines =
+        completeLines(lines).length > 0 ||
+        (options.kind === 'advance' && /^\d+(\.\d{1,2})?$/.test(options.advanceAmount ?? ''));
 
     useEffect(() => {
         if (!hasLines) {

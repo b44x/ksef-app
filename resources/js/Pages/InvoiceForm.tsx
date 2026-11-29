@@ -27,6 +27,10 @@ interface Props {
         split_payment: boolean;
         cash_accounting: boolean;
         exemption_basis: string;
+        advance_amount: string;
+        advance_rate: string;
+        advance_paid_on: string;
+        advance_ids: number[];
         invoice_template_id: string;
         currency: string;
         exchange_rate: string;
@@ -58,6 +62,13 @@ interface Props {
     products: { id: number; name: string; unit: string; net_price: string; vat_rate: string }[];
     currencies: string[];
     gtuCodes: string[];
+    advanceCandidates: {
+        id: number;
+        number: string | null;
+        contractor_id: number;
+        currency: string;
+        amount: string | null;
+    }[];
     vatRates: string[];
     paymentMethods: { value: string; label: string }[];
     templates: { id: number; name: string; is_default: boolean }[];
@@ -84,7 +95,8 @@ const columns = 'lg:grid-cols-[2rem_minmax(0,1fr)_5rem_5rem_8rem_5.5rem_5.5rem_7
 const kinds = [
     { key: 'vat', label: 'VAT invoice', enabled: true },
     { key: 'proforma', label: 'Proforma', enabled: true },
-    { key: 'advance', label: 'Advance invoice', enabled: false },
+    { key: 'advance', label: 'Advance invoice', enabled: true },
+    { key: 'settlement', label: 'Final invoice', enabled: true },
     { key: 'margin', label: 'Margin', enabled: false },
 ];
 
@@ -99,6 +111,7 @@ export default function InvoiceForm({
     products,
     currencies,
     gtuCodes,
+    advanceCandidates,
     vatRates,
     paymentMethods,
     templates,
@@ -118,6 +131,10 @@ export default function InvoiceForm({
         bank_account: invoice?.bank_account ?? defaults.bank_account,
         notes: invoice?.notes ?? defaults.notes,
         invoice_template_id: invoice?.invoice_template_id ?? '',
+        advance_amount: invoice?.advance_amount ?? '',
+        advance_rate: invoice?.advance_rate ?? '23',
+        advance_paid_on: invoice?.advance_paid_on || today,
+        advance_ids: invoice?.advance_ids ?? ([] as number[]),
         split_payment: invoice?.split_payment ?? false,
         cash_accounting: invoice?.cash_accounting ?? defaults.cash_accounting,
         exemption_basis: invoice?.exemption_basis ?? '',
@@ -132,6 +149,10 @@ export default function InvoiceForm({
         invoiceId: invoice?.correction ? invoice.id : undefined,
         currency: form.data.currency,
         rate: form.data.exchange_rate,
+        kind: documentKind,
+        advanceAmount: form.data.advance_amount,
+        advanceRate: form.data.advance_rate,
+        advanceIds: form.data.advance_ids,
     });
     const [rateState, setRateState] = useState<{ busy: boolean; message: string | null }>({
         busy: false,
@@ -223,7 +244,11 @@ export default function InvoiceForm({
                         ? invoice.preview_number
                         : documentKind === 'proforma'
                           ? t('New proforma')
-                          : t('New invoice')
+                          : documentKind === 'advance'
+                            ? t('New advance invoice')
+                            : documentKind === 'settlement'
+                              ? t('New final invoice')
+                              : t('New invoice')
                 }
                 badge={<Badge tone="warning">{t('Draft')}</Badge>}
                 actions={
@@ -438,6 +463,86 @@ export default function InvoiceForm({
                             )}
                         </div>
                     </div>
+
+                    {documentKind === 'advance' && (
+                        <div className="grid gap-4 border-t border-border p-6 sm:grid-cols-3">
+                            <Field label={t('Advance received (gross)')} error={errors.advance_amount}>
+                                <Input
+                                    inputMode="decimal"
+                                    className="tabular-nums"
+                                    value={form.data.advance_amount}
+                                    onChange={(e) => form.setData('advance_amount', e.target.value.replace(',', '.'))}
+                                />
+                            </Field>
+                            <Field label={t('VAT rate of the advance')} error={errors.advance_rate}>
+                                <Select
+                                    value={form.data.advance_rate}
+                                    onChange={(e) => form.setData('advance_rate', e.target.value)}
+                                >
+                                    {vatRates.map((rate) => (
+                                        <option key={rate} value={rate}>
+                                            {rate}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </Field>
+                            <Field label={t('Received on')} error={errors.advance_paid_on}>
+                                <Input
+                                    type="date"
+                                    value={form.data.advance_paid_on}
+                                    onChange={(e) => form.setData('advance_paid_on', e.target.value)}
+                                />
+                            </Field>
+                            <p className="text-xs text-muted sm:col-span-3">
+                                {t('The tax is taken out of the amount received. The lines below describe the order.')}
+                            </p>
+                        </div>
+                    )}
+                    {documentKind === 'settlement' && (
+                        <div className="border-t border-border p-6">
+                            <div className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
+                                {t('Advances this invoice settles')}
+                            </div>
+                            {(() => {
+                                const options = advanceCandidates.filter(
+                                    (a) =>
+                                        a.contractor_id === form.data.contractor_id &&
+                                        a.currency === form.data.currency,
+                                );
+                                return options.length === 0 ? (
+                                    <p className="text-sm text-muted">
+                                        {t('No accepted advance invoices for this buyer and currency.')}
+                                    </p>
+                                ) : (
+                                    <ul className="space-y-1.5">
+                                        {options.map((a) => (
+                                            <li key={a.id}>
+                                                <label className="flex items-center gap-2 text-sm">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="size-4 rounded border-border-strong accent-[var(--primary)]"
+                                                        checked={form.data.advance_ids.includes(a.id)}
+                                                        onChange={(e) =>
+                                                            form.setData(
+                                                                'advance_ids',
+                                                                e.target.checked
+                                                                    ? [...form.data.advance_ids, a.id]
+                                                                    : form.data.advance_ids.filter((x) => x !== a.id),
+                                                            )
+                                                        }
+                                                    />
+                                                    <span className="font-medium">{a.number}</span>
+                                                    <span className="tabular-nums text-muted">
+                                                        {a.amount ? money(a.amount, a.currency) : ''}
+                                                    </span>
+                                                </label>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                );
+                            })()}
+                        </div>
+                    )}
 
                     <div className="border-t border-border p-6">
                         <div className="mb-3 flex items-center justify-between gap-3">
@@ -739,6 +844,14 @@ export default function InvoiceForm({
                                             </tr>
                                         </tbody>
                                     </table>
+                                    {totals.advances_paid !== undefined && (
+                                        <div className="mt-3 flex justify-between text-sm text-muted">
+                                            <span>{t('Advances paid')}</span>
+                                            <span className="tabular-nums">
+                                                {money(totals.advances_paid, form.data.currency)}
+                                            </span>
+                                        </div>
+                                    )}
                                     {totals.vat_pln && (
                                         <div className="mt-3 flex justify-between text-sm text-muted">
                                             <span>{t('VAT in PLN')}</span>
@@ -748,7 +861,7 @@ export default function InvoiceForm({
                                     <div className="mt-4 flex items-baseline justify-between rounded-lg bg-primary-soft px-4 py-3">
                                         <span className="font-medium text-primary">{t('Amount due')}</span>
                                         <span className="text-2xl font-semibold tabular-nums text-primary">
-                                            {money(totals.gross, form.data.currency)}
+                                            {money(totals.to_pay ?? totals.gross, form.data.currency)}
                                         </span>
                                     </div>
                                 </div>

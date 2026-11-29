@@ -2,10 +2,12 @@
 
 namespace App\Invoicing;
 
+use B4x\Ksef\Invoice\AdvancePayment;
 use B4x\Ksef\Invoice\Invoice as SdkInvoice;
 use B4x\Ksef\Invoice\InvoiceLine as SdkLine;
 use B4x\Ksef\Invoice\InvoiceTotals;
 use B4x\Ksef\Invoice\LineState;
+use B4x\Ksef\Invoice\Money;
 use B4x\Ksef\Invoice\VatRate;
 use B4x\Ksef\Support\Decimal;
 
@@ -25,6 +27,22 @@ final class Totals
         $all = [...array_map(static fn (array $l): SdkLine => $make($l)->asBefore(), $before), ...$sdkLines];
 
         return self::describe(InvoiceTotals::calculate($all, $currency, $rate === null ? null : Decimal::of($rate)), $sdkLines);
+    }
+
+    /**
+     * The totals of an advance invoice: the tax is taken out of the gross payment (art. 106f), there is no line.
+     *
+     * @return array{buckets: list<array{rate: string, net: string, vat: string|null, gross: string}>, net: string, vat: string, gross: string, vat_pln: string|null, lines: list<string>}
+     */
+    public static function advance(string $amount, string $rate, string $currency = 'PLN', ?string $exchangeRate = null): array
+    {
+        $totals = InvoiceTotals::forAdvance(
+            new AdvancePayment(Money::of($amount, $currency), VatRate::from($rate), new \DateTimeImmutable),
+            $currency,
+            $exchangeRate === null ? null : Decimal::of($exchangeRate),
+        );
+
+        return self::describe($totals, []);
     }
 
     /**

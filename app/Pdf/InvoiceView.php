@@ -27,13 +27,21 @@ final class InvoiceView
      */
     public function sales(Invoice $invoice): array
     {
-        $invoice->loadMissing(['lines', 'company', 'series', 'corrected']);
+        $invoice->loadMissing(['lines', 'company', 'series', 'corrected', 'advances']);
         $parties = $invoice->snapshot ?? ['seller' => [], 'buyer' => []];
         $lineData = $invoice->lines->map(fn ($l): array => $l->only(['name', 'quantity', 'unit_net_price', 'vat_rate']))->all();
         // A correction shows the corrected invoice as it stood, then as it is now; its sums are the difference.
         $beforeData = $invoice->isCorrection() ? $invoice->stateBefore()->map(fn ($l): array => $l->only(['name', 'quantity', 'unit_net_price', 'vat_rate']))->all() : [];
         $rate = $invoice->currency !== 'PLN' && $invoice->exchange_rate !== null ? SdkInvoiceFactory::trim($invoice->exchange_rate) : null;
         $totals = Totals::of($lineData, $invoice->currency, $beforeData, $rate);
+        // An advance or final invoice shows what the SDK summed when it was issued (the tax inside the advance; what remains
+        // to pay), not the plain sum of its lines.
+        if (($invoice->isAdvance() || $invoice->isSettlement()) && $invoice->vat_summary !== null && $invoice->gross_total !== null) {
+            $totals['buckets'] = $invoice->vat_summary;
+            $totals['net'] = (string) $invoice->net_total;
+            $totals['vat'] = (string) $invoice->vat_total;
+            $totals['gross'] = (string) $invoice->gross_total;
+        }
         $row = static fn (array $l, string $net, string $state): array => [
             'name' => $l['name'],
             'unit' => $l['unit'] ?? '',
@@ -57,7 +65,14 @@ final class InvoiceView
         unset($line);
 
         return [
-            'title' => $invoice->isProforma() ? 'Proforma invoice' : ($invoice->isCorrection() ? 'Correction invoice' : 'VAT invoice'),
+            'title' => match (true) {
+                $invoice->isProforma() => 'Proforma invoice',
+                $invoice->isCorrection() => 'Correction invoice',
+                $invoice->isAdvance() => 'Advance invoice',
+                $invoice->isSettlement() => 'Settlement invoice',
+                default => 'VAT invoice',
+            },
+            'advances' => $invoice->isSettlement() ? $invoice->advances->map(fn (Invoice $a): array => ['number' => (string) $a->number, 'amount' => (string) $a->advance_amount, 'ksef' => $a->ksef_number])->values()->all() : [],
             'proforma' => $invoice->isProforma(),
             'number' => (string) $invoice->number,
             'issue_date' => $invoice->issue_date->toDateString(),

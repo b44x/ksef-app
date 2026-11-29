@@ -7,6 +7,7 @@ use App\Enums\OfflineMode;
 use App\Ksef\KsefClientFactory;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\Payment;
 use B4x\Ksef\Exception\ValidationException;
 use B4x\Ksef\Invoice\Invoice as SdkInvoice;
 use B4x\Ksef\Invoice\InvoiceDocument;
@@ -37,7 +38,7 @@ final class IssueInvoice
     public function __invoke(Invoice $invoice, ?OfflineMode $offline = null, ?DateTimeInterface $anchor = null): Invoice
     {
         return DB::transaction(function () use ($invoice, $offline, $anchor): Invoice {
-            $invoice = Invoice::query()->lockForUpdate()->with(['company', 'contractor', 'series', 'lines'])->findOrFail($invoice->id);
+            $invoice = Invoice::query()->lockForUpdate()->with(['company', 'contractor', 'series', 'lines', 'advances'])->findOrFail($invoice->id);
 
             if ($invoice->status !== InvoiceStatus::Draft) {
                 throw new InvoiceNotReady([__('This invoice has been issued already.')]);
@@ -83,6 +84,13 @@ final class IssueInvoice
                 'verification_url' => $issued['verification_url'],
                 'issuer_url' => $issued['issuer_url'],
             ])->save();
+
+            // The advance has been received: it is paid, from the day it came in.
+            if ($invoice->isAdvance()) {
+                $payment = new Payment(['amount' => $invoice->advance_amount, 'paid_on' => ($invoice->advance_paid_on ?? $invoice->issue_date)->toDateString(), 'note' => __('Advance received')]);
+                $payment->company_id = $invoice->company_id;
+                $invoice->payments()->save($payment);
+            }
 
             return $invoice;
         });

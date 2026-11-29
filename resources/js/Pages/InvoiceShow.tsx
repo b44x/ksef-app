@@ -30,6 +30,9 @@ import type { InvoiceLineForm, SharedProps, TotalsPreview } from '../types';
 interface Props {
     invoice: {
         kind: string;
+        advance: { amount: string | null; rate: string | null; paid_on: string | null; can_settle: boolean } | null;
+        settles: { id: number; number: string | null; amount: string | null }[];
+        settled_by: { id: number; number: string | null }[];
         split_payment: boolean;
         cash_accounting: boolean;
         exemption_basis: string | null;
@@ -213,6 +216,14 @@ export default function InvoiceShow({
                                 {t('Issue a correction')}
                             </Button>
                         )}
+                        {invoice.advance?.can_settle && (
+                            <Button onClick={() => router.post(`/invoices/${invoice.id}/settle`)}>
+                                <FileCheck2 className="size-4" />
+                                {invoice.settled_by.length > 0
+                                    ? t('Another final invoice')
+                                    : t('Issue the final invoice')}
+                            </Button>
+                        )}
                         {proforma && (
                             <Button onClick={() => router.post(`/invoices/${invoice.id}/convert`)}>
                                 <FileCheck2 className="size-4" />
@@ -248,6 +259,23 @@ export default function InvoiceShow({
                     </>
                 }
             />
+
+            {invoice.settles.length > 0 && (
+                <div className="mb-6">
+                    <Alert tone="info">
+                        {t('Settles the advances')}:{' '}
+                        {invoice.settles.map((a, i) => (
+                            <span key={a.id}>
+                                {i > 0 && ', '}
+                                <a href={`/invoices/${a.id}`} className="font-medium underline">
+                                    {a.number}
+                                </a>
+                                {a.amount ? ` (${money(a.amount, invoice.currency)})` : ''}
+                            </span>
+                        ))}
+                    </Alert>
+                </div>
+            )}
 
             {invoice.converted_from && (
                 <div className="mb-6">

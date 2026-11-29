@@ -31,7 +31,12 @@ class InvoiceRequest extends FormRequest
             'split_payment' => ['sometimes', 'boolean'],
             'cash_accounting' => ['sometimes', 'boolean'],
             'exemption_basis' => ['nullable', 'string', 'max:256'],
-            'kind' => ['sometimes', Rule::in(['vat', 'proforma'])],
+            'kind' => ['sometimes', Rule::in(['vat', 'proforma', 'advance', 'settlement'])],
+            'advance_amount' => ['nullable', 'numeric', 'gt:0', 'max:999999999999', 'decimal:0,2'],
+            'advance_rate' => ['nullable', Rule::enum(VatRate::class)],
+            'advance_paid_on' => ['nullable', 'date_format:Y-m-d'],
+            'advance_ids' => ['sometimes', 'array', 'max:50'],
+            'advance_ids.*' => ['integer', Rule::exists('invoices', 'id')->where('company_id', $company)->where('kind', 'advance')],
             'currency' => ['sometimes', Rule::in(Currencies::CODES)],
             'exchange_rate' => [Rule::requiredIf(fn () => $this->input('currency', 'PLN') !== 'PLN'), 'nullable', 'numeric', 'gt:0', 'decimal:0,6', 'max:9999999'],
             'exchange_rate_date' => ['nullable', 'date_format:Y-m-d'],
@@ -75,7 +80,7 @@ class InvoiceRequest extends FormRequest
         // Empty form fields arrive as empty strings; for dates and the optional text they mean "not given".
         $this->merge(array_map(
             static fn (mixed $v): mixed => $v === '' ? null : $v,
-            $this->only(['sale_date', 'due_date', 'payment_method', 'bank_account', 'notes', 'invoice_template_id', 'correction_reason', 'correction_type', 'exchange_rate', 'exchange_rate_date', 'exemption_basis']),
+            $this->only(['sale_date', 'due_date', 'payment_method', 'bank_account', 'notes', 'invoice_template_id', 'correction_reason', 'correction_type', 'exchange_rate', 'exchange_rate_date', 'exemption_basis', 'advance_amount', 'advance_rate', 'advance_paid_on']),
         ));
     }
 }

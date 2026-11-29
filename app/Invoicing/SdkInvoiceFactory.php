@@ -5,6 +5,8 @@ namespace App\Invoicing;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use B4x\Ksef\Invoice\Address;
+use B4x\Ksef\Invoice\AdvanceInvoiceReference;
+use B4x\Ksef\Invoice\AdvancePayment;
 use B4x\Ksef\Invoice\Annotations;
 use B4x\Ksef\Invoice\Buyer;
 use B4x\Ksef\Invoice\BuyerIdentifier;
@@ -14,10 +16,13 @@ use B4x\Ksef\Invoice\CorrectionType;
 use B4x\Ksef\Invoice\Gtu;
 use B4x\Ksef\Invoice\Invoice as SdkInvoice;
 use B4x\Ksef\Invoice\InvoiceLine as SdkLine;
+use B4x\Ksef\Invoice\Money;
 use B4x\Ksef\Invoice\Payment;
 use B4x\Ksef\Invoice\PaymentMethod;
 use B4x\Ksef\Invoice\Seller;
+use B4x\Ksef\Invoice\Settlement;
 use B4x\Ksef\Invoice\VatRate;
+use B4x\Ksef\Support\Decimal;
 use B4x\Ksef\Support\Nip;
 use DateTimeImmutable;
 
@@ -73,6 +78,21 @@ final class SdkInvoiceFactory
             ));
         }
 
+        if ($invoice->isAdvance()) {
+            $builder->advance(new AdvancePayment(
+                Money::of(self::trim((string) $invoice->advance_amount), $invoice->currency),
+                VatRate::from((string) $invoice->advance_rate),
+                DateTimeImmutable::createFromInterface($invoice->advance_paid_on ?? $invoice->issue_date),
+            ));
+        }
+        if ($invoice->isSettlement()) {
+            $advances = $invoice->advances;
+            $paid = array_reduce($advances->all(), static fn (Decimal $c, Invoice $a): Decimal => $c->add(Decimal::of((string) $a->advance_amount)), Decimal::zero());
+            $builder->settlement(new Settlement(
+                array_map(static fn (Invoice $a): AdvanceInvoiceReference => AdvanceInvoiceReference::ksef((string) $a->ksef_number), $advances->values()->all()),
+                Money::of($paid->toString(2), $invoice->currency),
+            ));
+        }
         if ($invoice->isCorrection()) {
             $original = $invoice->corrected;
             $builder->correction(new Correction(

@@ -142,6 +142,10 @@
 </table>
 <div class="clear"></div>
 
+@if (! empty($i['advances']))
+    <div class="box"><b>{{ __('Settled advances') }}</b>@foreach ($i['advances'] as $advance)<div>{{ $advance['number'] }}@if ($advance['ksef']) ({{ $advance['ksef'] }})@endif: {{ $advance['amount'] }} {{ $i['currency'] }}</div>@endforeach</div>
+@endif
+
 @if (! empty($i['exchange']))
     <div class="box"><b>{{ __('Exchange rate') }}</b>{{ __('NBP average rate :rate PLN/:currency of :date', ['rate' => $i['exchange']['rate'], 'currency' => $i['currency'], 'date' => $i['exchange']['date'] ?? '—']) }}@if ($i['exchange']['vat_pln']) &mdash; {{ __('VAT in PLN') }}: {{ $i['exchange']['vat_pln'] }}@endif</div>
 @endif
