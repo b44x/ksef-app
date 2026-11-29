@@ -67,6 +67,8 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 - [x] Quick search (⌘K / Ctrl+K) across invoices, purchases, contractors and products
 
+- [x] Bank statement (CSV) → payments: each incoming payment matched to an unpaid invoice (number in the title, amount, payer); a person confirms; never pays more than is left
+
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
 - [x] The desktop app starts its own queue worker and scheduler (NativePHP child processes; written from the package API, not yet run in a real installer)

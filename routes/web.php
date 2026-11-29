@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\BankStatementController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ConnectionCheckController;
 use App\Http\Controllers\ContractorController;
@@ -53,6 +54,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/recurring/{recurring}', [RecurringController::class, 'update'])->name('recurring.update');
     Route::post('/recurring/{recurring}/run', [RecurringController::class, 'run'])->name('recurring.run');
     Route::delete('/recurring/{recurring}', [RecurringController::class, 'destroy'])->name('recurring.destroy');
+    Route::get('/payments/import', [BankStatementController::class, 'show'])->name('statement.show');
+    Route::post('/payments/import/preview', [BankStatementController::class, 'preview'])->name('statement.preview');
+    Route::post('/payments/import/confirm', [BankStatementController::class, 'confirm'])->name('statement.confirm');
     Route::get('/search', SearchController::class)->name('search');
     Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('/backup', [BackupController::class, 'download'])->name('backup.download');
