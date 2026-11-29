@@ -83,5 +83,10 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [ ] Manual check that the installers start and work on real Windows and macOS machines
 - [ ] Packaging, signing and notarisation, auto-update
 
+## M7: Integrations
+- [x] Read-only REST API (`/api/v1`: invoices, PDF, contractors, products, purchases) with per-company bearer tokens (stored as hashes, shown once)
+- [x] Signed webhooks (HMAC-SHA256) for accepted/rejected invoices, payments and new purchases; https to public addresses only, retried with back-off
+- [ ] Write endpoints (creating invoices through the API)
+
 ## Later
-An API and webhooks.
+Nothing planned yet.

@@ -12,6 +12,7 @@ import {
     LogOut,
     Menu,
     Package,
+    Plug,
     Plus,
     Palette,
     Repeat,
@@ -53,6 +54,7 @@ const nav: NavItem[] = [
     { href: '/series', label: 'Numbering', icon: Hash },
     { href: '/templates', label: 'Templates', icon: Palette },
     { href: '/audit', label: 'Audit log', icon: ScrollText },
+    { href: '/integrations', label: 'Integrations', icon: Plug, owner: true },
     { href: '/users', label: 'Users', icon: UserCog, owner: true },
     { href: '/company', label: 'Company', icon: Building2, owner: true },
 ];

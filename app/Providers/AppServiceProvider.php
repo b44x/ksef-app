@@ -8,6 +8,7 @@ use App\Ksef\SdkKsefGateway;
 use App\Models\Invoice;
 use App\Models\InvoiceEmail;
 use App\Models\Payment;
+use App\Models\ReceivedInvoice;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Support\ServiceProvider;
@@ -48,5 +49,6 @@ class AppServiceProvider extends ServiceProvider
         Payment::created(fn (Payment $p) => $audit->createdPayment($p));
         Payment::deleted(fn (Payment $p) => $audit->deletedPayment($p));
         InvoiceEmail::created(fn (InvoiceEmail $e) => $audit->createdEmail($e));
+        ReceivedInvoice::created(fn (ReceivedInvoice $r) => $audit->createdPurchase($r));
     }
 }

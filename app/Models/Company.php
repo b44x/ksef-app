@@ -82,6 +82,13 @@ class Company extends Model
      */
     public static function current(): ?self
     {
+        // An API call acts for the company its token belongs to, and nothing else.
+        if (app()->bound('api.company')) {
+            $api = app('api.company');
+
+            return $api instanceof self ? $api : null;
+        }
+
         $id = request()->hasSession() ? request()->session()->get('company_id') : null;
 
         return ($id === null ? null : self::query()->find($id)) ?? self::query()->orderBy('id')->first();
