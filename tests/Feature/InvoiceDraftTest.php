@@ -94,7 +94,7 @@ class InvoiceDraftTest extends TestCase
         $this->post('/invoices', $this->form());
 
         // 10 x 150.00 at 23% = 1500.00 + 345.00; 2 x 19.99 at 5% = 39.98 + 2.00 (1.999 rounded to the grosz)
-        $this->get('/invoices')->assertInertia(fn (Assert $page) => $page->component('Invoices')->where('invoices.0.gross', '1886.98')->where('invoices.0.contractor', 'Buyer'));
+        $this->get('/invoices')->assertInertia(fn (Assert $page) => $page->component('Invoices')->where('invoices.data.0.gross', '1886.98')->where('invoices.data.0.contractor', 'Buyer'));
     }
 
     public function test_the_live_totals_come_from_the_sdk(): void

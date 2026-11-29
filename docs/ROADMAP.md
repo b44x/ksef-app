@@ -75,6 +75,8 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 - [x] Users and an accountant role: look at the books and download documents, nothing else (allow-list of routes); owners manage accounts
 
+- [x] The invoice list filters, searches and pages in the database (30 per page), with live counts on the tabs
+
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
 - [x] The desktop app starts its own queue worker and scheduler (NativePHP child processes; written from the package API, not yet run in a real installer)

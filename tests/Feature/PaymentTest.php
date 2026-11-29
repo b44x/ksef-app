@@ -127,9 +127,9 @@ class PaymentTest extends TestCase
         $this->post("/invoices/{$invoice->id}/payments", ['amount' => '200', 'paid_on' => '2026-12-05']);
 
         $this->get('/invoices')->assertInertia(fn (Assert $page) => $page
-            ->where('invoices.0.payment_status', 'partial')
-            ->where('invoices.0.overdue', true)
-            ->where('invoices.0.outstanding', '1030.00'));
+            ->where('invoices.data.0.payment_status', 'partial')
+            ->where('invoices.data.0.overdue', true)
+            ->where('invoices.data.0.outstanding', '1030.00'));
         $this->get("/invoices/{$invoice->id}")->assertInertia(fn (Assert $page) => $page
             ->where('payment.paid', '200.00')
             ->where('payment.outstanding', '1030.00')

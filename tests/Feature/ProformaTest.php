@@ -84,7 +84,7 @@ class ProformaTest extends TestCase
 
         $this->assertSame([], $report->totals(CarbonImmutable::parse('2026-01-01'), CarbonImmutable::parse('2026-12-31')));
         $this->assertSame([], $report->receivables());
-        $this->get('/invoices')->assertInertia(fn (Assert $page) => $page->where('invoices.0.is_proforma', true)->where('invoices.0.payment_status', null));
+        $this->get('/invoices')->assertInertia(fn (Assert $page) => $page->where('invoices.data.0.is_proforma', true)->where('invoices.data.0.payment_status', null));
     }
 
     public function test_a_proforma_can_be_printed_and_mailed_and_says_it_is_not_an_invoice(): void

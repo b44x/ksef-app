@@ -1,5 +1,6 @@
 import { FilePlus2, FileText, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
 import { ButtonLink } from '../Components/Button';
 import { Input } from '../Components/Form';
 import { Badge, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
@@ -34,33 +35,32 @@ interface Row {
 
 type Filter = 'all' | 'draft' | 'unpaid' | 'overdue' | 'paid' | 'problems' | 'proforma';
 
-const matches = (row: Row, filter: Filter): boolean => {
-    switch (filter) {
-        case 'draft':
-            return row.status === 'draft';
-        case 'proforma':
-            return row.is_proforma;
-        case 'unpaid':
-            return row.status !== 'draft' && row.payment_status !== 'paid';
-        case 'overdue':
-            return row.overdue;
-        case 'paid':
-            return row.payment_status === 'paid';
-        case 'problems':
-            return row.status === 'rejected' || (row.offline && row.status === 'issued');
-        default:
-            return true;
-    }
-};
+interface Props {
+    invoices: {
+        data: Row[];
+        links: { url: string | null; label: string; active: boolean }[];
+        total: number;
+        from: number | null;
+        to: number | null;
+    };
+    filters: { filter: Filter; q: string };
+    counts: Record<Filter, number>;
+    total: number;
+}
 
-export default function Invoices({ invoices }: { invoices: Row[] }) {
+export default function Invoices({ invoices, filters, counts, total }: Props) {
     const t = useT();
     const money = useMoney();
     const canWrite = useCanWrite();
-    const [filter, setFilter] = useState<Filter>('all');
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState(filters.q);
+    const go = (patch: Partial<Props['filters']>) =>
+        router.get(
+            '/invoices',
+            { filter: filters.filter, q: filters.q, ...patch },
+            { preserveScroll: true, preserveState: true, replace: true },
+        );
 
-    const filters: { key: Filter; label: string }[] = [
+    const tabs: { key: Filter; label: string }[] = [
         { key: 'all', label: t('All') },
         { key: 'draft', label: t('Drafts') },
         { key: 'unpaid', label: t('Unpaid') },
@@ -69,16 +69,6 @@ export default function Invoices({ invoices }: { invoices: Row[] }) {
         { key: 'problems', label: t('Needs attention') },
         { key: 'proforma', label: t('Proforma') },
     ];
-
-    const visible = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        return invoices.filter(
-            (i) =>
-                matches(i, filter) &&
-                (q === '' || (i.number ?? '').toLowerCase().includes(q) || i.contractor.toLowerCase().includes(q)),
-        );
-    }, [invoices, filter, query]);
-    const count = (key: Filter) => invoices.filter((i) => matches(i, key)).length;
 
     return (
         <AppLayout>
@@ -95,24 +85,30 @@ export default function Invoices({ invoices }: { invoices: Row[] }) {
                 }
             />
 
-            {invoices.length > 0 && (
+            {total > 0 && (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={t('Filter')}>
-                        {filters.map((f) => (
+                        {tabs.map((f) => (
                             <button
                                 key={f.key}
                                 type="button"
                                 role="tab"
-                                aria-selected={filter === f.key}
-                                onClick={() => setFilter(f.key)}
-                                className={`rounded-full border px-3 py-1 text-sm transition-colors ${filter === f.key ? 'border-primary bg-primary-soft font-medium text-primary' : 'border-border text-muted hover:bg-surface-muted'}`}
+                                aria-selected={filters.filter === f.key}
+                                onClick={() => go({ filter: f.key })}
+                                className={`rounded-full border px-3 py-1 text-sm transition-colors ${filters.filter === f.key ? 'border-primary bg-primary-soft font-medium text-primary' : 'border-border text-muted hover:bg-surface-muted'}`}
                             >
                                 {f.label}
-                                <span className="ml-1.5 tabular-nums opacity-70">{count(f.key)}</span>
+                                <span className="ml-1.5 tabular-nums opacity-70">{counts[f.key]}</span>
                             </button>
                         ))}
                     </div>
-                    <div className="relative w-full sm:w-64">
+                    <form
+                        className="relative w-full sm:w-64"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            go({ q: query });
+                        }}
+                    >
                         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
                         <Input
                             className="pl-9"
@@ -121,19 +117,19 @@ export default function Invoices({ invoices }: { invoices: Row[] }) {
                             placeholder={t('Search by number or buyer')}
                             aria-label={t('Search by number or buyer')}
                         />
-                    </div>
+                    </form>
                 </div>
             )}
 
             <Card className="[&>div]:p-0">
-                {invoices.length === 0 ? (
+                {total === 0 ? (
                     <EmptyState
                         icon={<FileText className="size-6" />}
                         title={t('No invoices yet.')}
                         description={t('Create the first one; it stays a draft until you issue it.')}
                         action={<ButtonLink href="/invoices/create">{t('New invoice')}</ButtonLink>}
                     />
-                ) : visible.length === 0 ? (
+                ) : invoices.data.length === 0 ? (
                     <EmptyState
                         icon={<Search className="size-6" />}
                         title={t('Nothing matches.')}
@@ -152,7 +148,7 @@ export default function Invoices({ invoices }: { invoices: Row[] }) {
                             </tr>
                         </thead>
                         <tbody>
-                            {visible.map((i) => (
+                            {invoices.data.map((i) => (
                                 <tr key={i.id}>
                                     <td>
                                         <a
@@ -201,6 +197,32 @@ export default function Invoices({ invoices }: { invoices: Row[] }) {
                     </Table>
                 )}
             </Card>
+
+            {invoices.links.length > 3 && (
+                <nav className="mt-4 flex flex-wrap items-center justify-between gap-2" aria-label={t('Pages')}>
+                    <span className="text-sm text-muted">
+                        {t(':from–:to of :total', {
+                            from: invoices.from ?? 0,
+                            to: invoices.to ?? 0,
+                            total: invoices.total,
+                        })}
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                        {invoices.links.map((link, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                disabled={!link.url}
+                                onClick={() =>
+                                    link.url && router.get(link.url, {}, { preserveScroll: true, preserveState: true })
+                                }
+                                className={`rounded-md border px-3 py-1 text-sm ${link.active ? 'border-primary bg-primary-soft text-primary' : 'border-border text-muted'} disabled:opacity-40`}
+                                dangerouslySetInnerHTML={{ __html: link.label }}
+                            />
+                        ))}
+                    </div>
+                </nav>
+            )}
         </AppLayout>
     );
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\Concerns\ScopedToCompany;
 use App\Http\Requests\InvoiceRequest;
 use App\Invoicing\Currencies;
 use App\Invoicing\InvoiceCheck;
+use App\Invoicing\InvoiceList;
 use App\Invoicing\InvoiceNotReady;
 use App\Invoicing\InvoiceQr;
 use App\Invoicing\InvoiceRow;
@@ -46,17 +47,26 @@ class InvoiceController extends Controller
 {
     use ScopedToCompany;
 
-    public function index(): Response|RedirectResponse
+    public function index(Request $request): Response|RedirectResponse
     {
         $company = Company::current();
         if ($company === null) {
             return redirect()->route('company.edit');
         }
+        $filters = $request->validate(['filter' => ['nullable', Rule::in(InvoiceList::FILTERS)], 'q' => ['nullable', 'string', 'max:100']]);
+        $filter = $filters['filter'] ?? 'all';
+        $search = $filters['q'] ?? null;
 
-        $invoices = $company->invoices()->with('contractor:id,name')->withSum('payments', 'amount')->orderByDesc('issue_date')->orderByDesc('id')->get();
+        $invoices = InvoiceList::query($company, $filter, $search)
+            ->with('contractor:id,name')->withSum('payments', 'amount')
+            ->orderByDesc('issue_date')->orderByDesc('id')
+            ->paginate(30)->withQueryString();
 
         return Inertia::render('Invoices', [
-            'invoices' => $invoices->map(fn (Invoice $i): array => InvoiceRow::of($i)),
+            'invoices' => $invoices->through(fn (Invoice $i): array => InvoiceRow::of($i)),
+            'filters' => ['filter' => $filter, 'q' => $search ?? ''],
+            'counts' => InvoiceList::counts($company, $search),
+            'total' => $company->invoices()->count(),
         ]);
     }
 
