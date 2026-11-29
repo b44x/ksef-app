@@ -62,7 +62,7 @@ class ReportTest extends TestCase
         $from = CarbonImmutable::parse('2026-11-01');
         $to = CarbonImmutable::parse('2026-11-30');
 
-        $this->assertSame([['currency' => 'PLN', 'count' => 3, 'net' => '3500.00', 'vat' => '730.00', 'gross' => '4230.00']], $report->totals($from, $to));
+        $this->assertSame([['currency' => 'PLN', 'count' => 3, 'net' => '3500.00', 'vat' => '730.00', 'gross' => '4230.00', 'vat_pln' => null]], $report->totals($from, $to));
         $this->assertSame([['currency' => 'PLN', 'rate' => '23', 'net' => '3000.00', 'vat' => '690.00'], ['currency' => 'PLN', 'rate' => '8', 'net' => '500.00', 'vat' => '40.00']], $report->byRate($from, $to));
         $customers = $report->topCustomers($from, $to);
         $this->assertSame(['Beta', 'Acme'], array_column($customers, 'name'));

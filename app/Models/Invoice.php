@@ -46,6 +46,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property string|null $net_total
  * @property string|null $vat_total
+ * @property string|null $vat_total_pln
  * @property string|null $gross_total
  * @property list<array{rate: string, net: string, vat: string|null, gross: string}>|null $vat_summary
  * @property string|null $xml
@@ -92,6 +93,7 @@ class Invoice extends Model
             'exchange_rate_date' => 'date',
             'net_total' => 'decimal:2',
             'vat_total' => 'decimal:2',
+            'vat_total_pln' => 'decimal:2',
             'gross_total' => 'decimal:2',
             'vat_summary' => 'array',
             'snapshot' => 'array',

@@ -10,6 +10,8 @@ use App\Models\Invoice;
 use App\Models\User;
 use App\Pdf\InvoicePdf;
 use App\Pdf\InvoiceView;
+use App\Reports\SalesReport;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -115,5 +117,17 @@ class ForeignCurrencyTest extends TestCase
         $this->getJson('/rates?currency=USD&date=2026-11-26')->assertStatus(502);
         $this->getJson('/rates?currency=PLN&date=2026-11-26')->assertUnprocessable();
         $this->getJson('/rates?currency=EUR&date=yesterday')->assertUnprocessable();
+    }
+
+    public function test_the_vat_in_zloty_is_stored_and_summed_in_the_report(): void
+    {
+        $euro = app(IssueInvoice::class)($this->draft());
+        $this->assertSame('1030.61', $euro->vat_total_pln);
+
+        $report = (new SalesReport($this->company))->totals(CarbonImmutable::parse('2026-01-01'), CarbonImmutable::parse('2026-12-31'));
+
+        $this->assertSame('EUR', $report[0]['currency']);
+        $this->assertSame('230.00', $report[0]['vat']);
+        $this->assertSame('1030.61', $report[0]['vat_pln']);
     }
 }

@@ -71,6 +71,7 @@ final class IssueInvoice
             $invoice->forceFill([
                 'net_total' => $totals['net'],
                 'vat_total' => $totals['vat'],
+                'vat_total_pln' => $totals['vat_pln'],
                 'gross_total' => $totals['gross'],
                 'vat_summary' => $totals['buckets'],
                 'number' => $number,
@@ -106,6 +107,7 @@ final class IssueInvoice
         $invoice->forceFill([
             'net_total' => $totals['net'],
             'vat_total' => $totals['vat'],
+            'vat_total_pln' => $totals['vat_pln'],
             'gross_total' => $totals['gross'],
             'vat_summary' => $totals['buckets'],
             'number' => $number,

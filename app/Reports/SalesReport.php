@@ -34,22 +34,25 @@ final class SalesReport
     /**
      * Count, net, VAT and gross for the period, per currency.
      *
-     * @return list<array{currency: string, count: int, net: string, vat: string, gross: string}>
+     * @return list<array{currency: string, count: int, net: string, vat: string, gross: string, vat_pln: string|null}>
      */
     public function totals(CarbonImmutable $from, CarbonImmutable $to): array
     {
         $sums = [];
         foreach ($this->invoices($from, $to) as $invoice) {
             $c = $invoice->currency;
-            $sums[$c] ??= ['currency' => $c, 'count' => 0, 'net' => Decimal::zero(), 'vat' => Decimal::zero(), 'gross' => Decimal::zero()];
+            $sums[$c] ??= ['currency' => $c, 'count' => 0, 'net' => Decimal::zero(), 'vat' => Decimal::zero(), 'gross' => Decimal::zero(), 'vat_pln' => null];
             $sums[$c]['count']++;
             $sums[$c]['net'] = $sums[$c]['net']->add(Decimal::of((string) $invoice->net_total));
             $sums[$c]['vat'] = $sums[$c]['vat']->add(Decimal::of((string) $invoice->vat_total));
             $sums[$c]['gross'] = $sums[$c]['gross']->add(Decimal::of((string) $invoice->gross_total));
+            if ($c !== 'PLN' && $invoice->vat_total_pln !== null) {
+                $sums[$c]['vat_pln'] = ($sums[$c]['vat_pln'] ?? Decimal::zero())->add(Decimal::of($invoice->vat_total_pln));
+            }
         }
 
         return array_values(array_map(static fn (array $s): array => [
-            'currency' => $s['currency'], 'count' => $s['count'], 'net' => $s['net']->toString(2), 'vat' => $s['vat']->toString(2), 'gross' => $s['gross']->toString(2),
+            'currency' => $s['currency'], 'count' => $s['count'], 'net' => $s['net']->toString(2), 'vat' => $s['vat']->toString(2), 'gross' => $s['gross']->toString(2), 'vat_pln' => $s['vat_pln']?->toString(2),
         ], $sums));
     }
 

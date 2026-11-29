@@ -11,7 +11,7 @@ import { useMoney } from '../lib/format';
 
 interface Props {
     period: { key: string; from: string; to: string };
-    totals: { currency: string; count: number; net: string; vat: string; gross: string }[];
+    totals: { currency: string; count: number; net: string; vat: string; gross: string; vat_pln: string | null }[];
     byRate: { currency: string; rate: string; net: string; vat: string | null }[];
     customers: { name: string; nip: string | null; currency: string; count: number; gross: string }[];
     monthly: MonthPoint[];
@@ -111,16 +111,22 @@ export default function Reports({ period, totals, byRate, customers, monthly, re
                         .flatMap((s) => [
                             [t('Invoices'), String(s.count), s.currency],
                             [t('Net sales'), money(s.net, s.currency), s.currency],
-                            [t('VAT'), money(s.vat, s.currency), s.currency],
+                            [
+                                t('VAT'),
+                                money(s.vat, s.currency),
+                                s.currency,
+                                s.vat_pln ? `${t('VAT in PLN')}: ${money(s.vat_pln, 'PLN')}` : '',
+                            ],
                             [t('Gross sales'), money(s.gross, s.currency), s.currency],
                         ])
-                        .map(([label, value, currency], i) => (
+                        .map(([label, value, currency, note], i) => (
                             <div key={i} className="rounded-xl border border-border bg-surface p-5 shadow-card">
                                 <div className="text-sm text-muted">
                                     {label}
                                     {totals.length > 1 && <span className="ml-1 text-xs">({currency})</span>}
                                 </div>
                                 <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
+                                {note && <div className="mt-1 text-xs tabular-nums text-muted">{note}</div>}
                             </div>
                         ))}
                 </div>

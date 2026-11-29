@@ -54,7 +54,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] Backup: one-click download of a consistent SQLite snapshot (restore: put the file back as the database)
 
 - [x] Foreign-currency invoices: currency, NBP rate of the last business day before the sale (fetched), VAT in PLN on the page and PDF
-- [ ] Foreign-currency invoices in the VAT report (sums in PLN)
+- [x] Foreign-currency sales in the report show the VAT in PLN
 
 - [x] Proforma invoices: own numbering, PDF and e-mail, never sent to KSeF, one click to make the VAT invoice from it
 - [x] Advance (ZAL) and final (ROZ) invoices: tax taken out of the payment, the advance recorded as paid, the final invoice shows what remains (both accepted by KSeF TEST)
