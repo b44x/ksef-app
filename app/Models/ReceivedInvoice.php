@@ -24,8 +24,10 @@ use Illuminate\Support\Carbon;
  * @property string $gross
  * @property Carbon $received_at
  * @property Carbon|null $read_at
+ * @property Carbon|null $due_date
+ * @property Carbon|null $paid_on
  */
-#[Fillable(['ksef_number', 'xml', 'number', 'type', 'issue_date', 'seller_name', 'seller_nip', 'currency', 'gross', 'received_at'])]
+#[Fillable(['ksef_number', 'xml', 'number', 'type', 'issue_date', 'seller_name', 'seller_nip', 'currency', 'gross', 'received_at', 'due_date'])]
 #[Hidden(['xml'])]
 class ReceivedInvoice extends Model
 {
@@ -34,7 +36,7 @@ class ReceivedInvoice extends Model
      */
     protected function casts(): array
     {
-        return ['issue_date' => 'date', 'received_at' => 'datetime', 'read_at' => 'datetime', 'gross' => 'decimal:2'];
+        return ['issue_date' => 'date', 'received_at' => 'datetime', 'read_at' => 'datetime', 'gross' => 'decimal:2', 'due_date' => 'date', 'paid_on' => 'date'];
     }
 
     /**
@@ -43,5 +45,11 @@ class ReceivedInvoice extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /** Past the due date and not marked as paid. */
+    public function isOverdue(): bool
+    {
+        return $this->paid_on === null && $this->due_date !== null && $this->due_date->endOfDay()->isPast();
     }
 }

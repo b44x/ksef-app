@@ -683,5 +683,14 @@
     "Record the ticked payments": "Zapisz zaznaczone wpłaty",
     "No incoming payments were found. The file needs columns for the date and the amount.": "Nie znaleziono wpłat. Plik musi mieć kolumny z datą i kwotą.",
     ":count payment(s) recorded.": "Zapisano wpłat: :count.",
-    ":count skipped (more than is left to pay).": "Pominięto: :count (więcej, niż zostało do zapłaty)."
+    ":count skipped (more than is left to pay).": "Pominięto: :count (więcej, niż zostało do zapłaty).",
+    "Not paid yet": "Jeszcze nie zapłacone",
+    "To pay by": "Termin zapłaty",
+    "Mark as not paid": "Oznacz jako niezapłaconą",
+    "Mark as paid": "Oznacz jako zapłaconą",
+    "overdue": "po terminie",
+    "Marked as paid.": "Oznaczono jako zapłaconą.",
+    "Marked as not paid.": "Oznaczono jako niezapłaconą.",
+    "You owe": "Do zapłaty dostawcom",
+    "You owe (overdue: :amount)": "Do zapłaty dostawcom (po terminie: :amount)"
 }

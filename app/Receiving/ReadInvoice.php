@@ -16,7 +16,7 @@ final class ReadInvoice
     public function __construct(private readonly InvoiceReader $reader = new InvoiceReader) {}
 
     /**
-     * @return array{number: string, type: string, issue_date: string, seller_name: string, seller_nip: string|null, currency: string, gross: string}
+     * @return array{number: string, type: string, issue_date: string, seller_name: string, seller_nip: string|null, currency: string, gross: string, due_date: string|null}
      */
     public function summary(string $xml): array
     {
@@ -30,6 +30,7 @@ final class ReadInvoice
             'seller_nip' => $invoice->seller->taxId(),
             'currency' => $invoice->currency,
             'gross' => $invoice->total->toString(2),
+            'due_date' => ($invoice->payment?->dueDates[0] ?? null)?->format('Y-m-d'),
         ];
     }
 

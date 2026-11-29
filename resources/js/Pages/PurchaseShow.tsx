@@ -1,4 +1,5 @@
-import { Download } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import { BadgeCheck, Download, Undo2 } from 'lucide-react';
 import { PdfLinks } from '../Components/PdfLinks';
 import { Button, ButtonLink } from '../Components/Button';
 import { type Party, PartyBlock } from '../Components/PartyBlock';
@@ -8,7 +9,17 @@ import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
 
 interface Props {
-    invoice: { id: number; ksef_number: string; number: string; seller_name: string; received_at: string; xml: string };
+    invoice: {
+        id: number;
+        ksef_number: string;
+        number: string;
+        seller_name: string;
+        received_at: string;
+        xml: string;
+        due_date: string | null;
+        paid_on: string | null;
+        overdue: boolean;
+    };
     details: {
         number: string;
         type: string;
@@ -62,12 +73,36 @@ export default function PurchaseShow({ invoice, details, problem }: Props) {
                         </Badge>
                     )
                 }
-                description={invoice.seller_name}
+                description={
+                    invoice.paid_on
+                        ? `${invoice.seller_name} · ${t('Paid on')} ${invoice.paid_on}`
+                        : invoice.due_date
+                          ? `${invoice.seller_name} · ${t('To pay by')} ${invoice.due_date}${invoice.overdue ? ` (${t('overdue')})` : ''}`
+                          : invoice.seller_name
+                }
                 actions={
                     <>
                         <ButtonLink href="/purchases" variant="secondary">
                             {t('Back to the list')}
                         </ButtonLink>
+                        {invoice.paid_on ? (
+                            <Button
+                                variant="secondary"
+                                onClick={() => router.delete(`/purchases/${invoice.id}/paid`, { preserveScroll: true })}
+                            >
+                                <Undo2 className="size-4" />
+                                {t('Mark as not paid')}
+                            </Button>
+                        ) : (
+                            <Button
+                                onClick={() =>
+                                    router.post(`/purchases/${invoice.id}/paid`, {}, { preserveScroll: true })
+                                }
+                            >
+                                <BadgeCheck className="size-4" />
+                                {t('Mark as paid')}
+                            </Button>
+                        )}
                         <PdfLinks href={`/purchases/${invoice.id}/pdf`} />
                         <a href={`/purchases/${invoice.id}/xml`} download>
                             <Button variant="secondary">

@@ -36,6 +36,7 @@ class PurchaseController extends Controller
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d'],
             'unread' => ['nullable', 'boolean'],
+            'unpaid' => ['nullable', 'boolean'],
         ]);
 
         $invoices = $company->receivedInvoices()
@@ -50,6 +51,7 @@ class PurchaseController extends Controller
             ->when($filters['from'] ?? null, fn ($query, string $d) => $query->where('issue_date', '>=', $d))
             ->when($filters['to'] ?? null, fn ($query, string $d) => $query->where('issue_date', '<=', $d))
             ->when($filters['unread'] ?? false, fn ($query) => $query->whereNull('read_at'))
+            ->when($filters['unpaid'] ?? false, fn ($query) => $query->whereNull('paid_on'))
             ->orderByDesc('issue_date')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
@@ -64,12 +66,16 @@ class PurchaseController extends Controller
                 'currency' => $i->currency,
                 'type' => $i->type,
                 'is_new' => $i->read_at === null,
+                'due_date' => $i->due_date?->toDateString(),
+                'paid_on' => $i->paid_on?->toDateString(),
+                'overdue' => $i->isOverdue(),
             ]),
             'filters' => [
                 'q' => $filters['q'] ?? '',
                 'from' => $filters['from'] ?? '',
                 'to' => $filters['to'] ?? '',
                 'unread' => (bool) ($filters['unread'] ?? false),
+                'unpaid' => (bool) ($filters['unpaid'] ?? false),
             ],
             'sync' => [
                 'started' => $company->purchases_synced_until !== null,
@@ -106,6 +112,9 @@ class PurchaseController extends Controller
                 'number' => $invoice->number,
                 'seller_name' => $invoice->seller_name,
                 'received_at' => $invoice->received_at->toIso8601String(),
+                'due_date' => $invoice->due_date?->toDateString(),
+                'paid_on' => $invoice->paid_on?->toDateString(),
+                'overdue' => $invoice->isOverdue(),
                 'xml' => $invoice->xml,
             ],
             'details' => $details,
@@ -148,6 +157,24 @@ class PurchaseController extends Controller
         }
 
         return response($content, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="'.$name.'"']);
+    }
+
+    /** Notes that the company has paid this invoice (on the given day, today by default). */
+    public function markPaid(Request $request, ReceivedInvoice $invoice): RedirectResponse
+    {
+        $this->authorizeOwnership($invoice);
+        $data = $request->validate(['paid_on' => ['nullable', 'date_format:Y-m-d']]);
+        $invoice->forceFill(['paid_on' => $data['paid_on'] ?? now()->toDateString()])->save();
+
+        return back()->with('status', __('Marked as paid.'));
+    }
+
+    public function markUnpaid(ReceivedInvoice $invoice): RedirectResponse
+    {
+        $this->authorizeOwnership($invoice);
+        $invoice->forceFill(['paid_on' => null])->save();
+
+        return back()->with('status', __('Marked as not paid.'));
     }
 
     public function xml(ReceivedInvoice $invoice): StreamedResponse

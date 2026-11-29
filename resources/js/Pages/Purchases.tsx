@@ -19,6 +19,9 @@ interface Row {
     currency: string;
     type: string;
     is_new: boolean;
+    due_date: string | null;
+    paid_on: string | null;
+    overdue: boolean;
 }
 
 interface Props {
@@ -30,7 +33,7 @@ interface Props {
         from: number | null;
         to: number | null;
     };
-    filters: { q: string; from: string; to: string; unread: boolean };
+    filters: { q: string; from: string; to: string; unread: boolean; unpaid: boolean };
     sync: { started: boolean; at: string | null; error: string | null; running: boolean; needs_signing: boolean };
     defaultSince: string;
 }
@@ -198,6 +201,15 @@ export default function Purchases({ invoices, filters, sync, defaultSince }: Pro
                             />
                             {t('New only')}
                         </label>
+                        <label className="flex h-10 items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                className="size-4 rounded border-border-strong accent-[var(--primary)]"
+                                checked={filters.unpaid}
+                                onChange={(e) => apply({ unpaid: e.target.checked })}
+                            />
+                            {t('Not paid yet')}
+                        </label>
                     </div>
 
                     {invoices.data.length === 0 ? (
@@ -214,6 +226,7 @@ export default function Purchases({ invoices, filters, sync, defaultSince }: Pro
                                     <th>{t('Number')}</th>
                                     <th>{t('Issue date')}</th>
                                     <th className="text-right">{t('Gross')}</th>
+                                    <th>{t('To pay by')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -244,6 +257,17 @@ export default function Purchases({ invoices, filters, sync, defaultSince }: Pro
                                         <td className="tabular-nums text-muted">{i.issue_date}</td>
                                         <td className="text-right font-medium tabular-nums">
                                             {money(i.gross, i.currency)}
+                                        </td>
+                                        <td className="whitespace-nowrap tabular-nums">
+                                            {i.paid_on ? (
+                                                <Badge tone="success">{t('Paid')}</Badge>
+                                            ) : i.due_date ? (
+                                                <span className={i.overdue ? 'font-medium text-danger' : 'text-muted'}>
+                                                    {i.due_date}
+                                                </span>
+                                            ) : (
+                                                <span className="text-muted">—</span>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

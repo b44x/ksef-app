@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { AlertTriangle, Check, FilePlus2, FileText, PlugZap, Send, TrendingUp, Wallet } from 'lucide-react';
+import { AlertTriangle, Check, FilePlus2, Inbox, FileText, PlugZap, Send, TrendingUp, Wallet } from 'lucide-react';
 import { BarChart, type MonthPoint } from '../Components/BarChart';
 import { Alert, Badge, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
 import { Button, ButtonLink } from '../Components/Button';
@@ -14,6 +14,7 @@ interface Props {
     kpi: {
         sales: { currency: string; count: number; net: string; vat: string; gross: string }[];
         receivables: { currency: string; count: number; outstanding: string; overdue: string; overdue_count: number }[];
+        payables: { count: number; amount: string; overdue: string; overdue_count: number };
         monthly: MonthPoint[];
     };
     stats: { drafts: number; contractors: number; products: number };
@@ -146,7 +147,7 @@ export default function Dashboard({ setup, kpi, stats, offline, recent, details 
                 </div>
             )}
 
-            <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <Stat
                     icon={<TrendingUp className="size-5" />}
                     label={t('Net sales this month')}
@@ -169,6 +170,17 @@ export default function Dashboard({ setup, kpi, stats, offline, recent, details 
                             ? 'danger'
                             : 'primary'
                     }
+                />
+                <Stat
+                    icon={<Inbox className="size-5" />}
+                    label={
+                        kpi.payables.overdue_count > 0
+                            ? t('You owe (overdue: :amount)', { amount: money(kpi.payables.overdue, 'PLN') })
+                            : t('You owe')
+                    }
+                    value={money(kpi.payables.amount, 'PLN')}
+                    href="/purchases?unpaid=1"
+                    tone={kpi.payables.overdue_count > 0 ? 'danger' : 'primary'}
                 />
                 <Stat
                     icon={<FileText className="size-5" />}

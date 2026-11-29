@@ -6,6 +6,7 @@ use App\Enums\InvoiceStatus;
 use App\Invoicing\InvoiceRow;
 use App\Models\Company;
 use App\Reports\SalesReport;
+use B4x\Ksef\Support\Decimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -30,6 +31,7 @@ class DashboardController extends Controller
             'kpi' => [
                 'sales' => $report->totals($month->startOfMonth(), $month->endOfMonth()),
                 'receivables' => $report->receivables(),
+                'payables' => $this->payables($company),
                 'monthly' => $report->monthly($month),
             ],
             'stats' => [
@@ -87,5 +89,28 @@ class DashboardController extends Controller
         ];
 
         return array_filter($steps, fn (array $s): bool => ! $s['done']) === [] ? [] : $steps;
+    }
+
+    /**
+     * What the company still has to pay its suppliers (złoty invoices not marked as paid), and how much of it is late.
+     *
+     * @return array{count: int, amount: string, overdue: string, overdue_count: int}
+     */
+    private function payables(Company $company): array
+    {
+        $amount = Decimal::zero();
+        $overdue = Decimal::zero();
+        $count = 0;
+        $late = 0;
+        foreach ($company->receivedInvoices()->whereNull('paid_on')->where('currency', 'PLN')->where('type', '!=', 'KOR')->get() as $invoice) {
+            $count++;
+            $amount = $amount->add(Decimal::of((string) $invoice->gross));
+            if ($invoice->isOverdue()) {
+                $late++;
+                $overdue = $overdue->add(Decimal::of((string) $invoice->gross));
+            }
+        }
+
+        return ['count' => $count, 'amount' => $amount->toString(2), 'overdue' => $overdue->toString(2), 'overdue_count' => $late];
     }
 }

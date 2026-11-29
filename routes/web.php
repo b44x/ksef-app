@@ -106,6 +106,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/purchases/sync', [PurchaseController::class, 'sync'])->name('purchases.sync');
     Route::get('/purchases/{invoice}', [PurchaseController::class, 'show'])->name('purchases.show');
     Route::get('/purchases/{invoice}/pdf', [PurchaseController::class, 'pdf'])->name('purchases.pdf');
+    Route::post('/purchases/{invoice}/paid', [PurchaseController::class, 'markPaid'])->name('purchases.paid');
+    Route::delete('/purchases/{invoice}/paid', [PurchaseController::class, 'markUnpaid'])->name('purchases.unpaid');
     Route::get('/purchases/{invoice}/xml', [PurchaseController::class, 'xml'])->name('purchases.xml');
     Route::resource('products', ProductController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('series', NumberingSeriesController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['series' => 'series']);
