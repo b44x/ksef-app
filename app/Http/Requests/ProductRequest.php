@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use B4x\Ksef\Invoice\Gtu;
 use B4x\Ksef\Invoice\VatRate;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,6 +34,7 @@ class ProductRequest extends FormRequest
             'unit' => ['required', 'string', 'max:20'],
             'net_price' => ['required', 'numeric', 'min:0', 'max:999999999999', 'decimal:0,2'],
             'vat_rate' => ['required', Rule::enum(VatRate::class)],
+            'gtu' => ['nullable', Rule::enum(Gtu::class)],
         ];
     }
 }

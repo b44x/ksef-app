@@ -59,7 +59,7 @@ interface Props {
         country: string;
     }[];
     series: { id: number; name: string }[];
-    products: { id: number; name: string; unit: string; net_price: string; vat_rate: string }[];
+    products: { id: number; name: string; unit: string; net_price: string; vat_rate: string; gtu: string | null }[];
     currencies: string[];
     gtuCodes: string[];
     advanceCandidates: {
@@ -204,6 +204,7 @@ export default function InvoiceForm({
             quantity: '1',
             unit_net_price: product.net_price,
             vat_rate: product.vat_rate,
+            gtu: product.gtu ?? '',
         };
         // A fresh, empty first line is replaced instead of being left behind.
         const first = form.data.lines[0];

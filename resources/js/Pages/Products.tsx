@@ -17,11 +17,20 @@ interface Product {
     unit: string;
     net_price: string;
     vat_rate: string;
+    gtu: string | null;
 }
 
-const empty = { name: '', unit: 'szt.', net_price: '', vat_rate: '23' };
+const empty = { name: '', unit: 'szt.', net_price: '', vat_rate: '23', gtu: '' };
 
-export default function Products({ products, vatRates }: { products: Product[]; vatRates: string[] }) {
+export default function Products({
+    products,
+    vatRates,
+    gtuCodes,
+}: {
+    products: Product[];
+    vatRates: string[];
+    gtuCodes: string[];
+}) {
     const t = useT();
     const money = useMoney();
     const [open, setOpen] = useState(false);
@@ -40,7 +49,7 @@ export default function Products({ products, vatRates }: { products: Product[]; 
         setOpen(true);
     };
     const edit = (p: Product) => {
-        form.setData({ name: p.name, unit: p.unit, net_price: p.net_price, vat_rate: p.vat_rate });
+        form.setData({ name: p.name, unit: p.unit, net_price: p.net_price, vat_rate: p.vat_rate, gtu: p.gtu ?? '' });
         setEditing(p.id);
         setOpen(true);
     };
@@ -104,6 +113,7 @@ export default function Products({ products, vatRates }: { products: Product[]; 
                                     <td className="text-right tabular-nums">{money(p.net_price)}</td>
                                     <td>
                                         <Badge>{p.vat_rate}</Badge>
+                                        {p.gtu && <span className="ml-2 text-xs text-muted">{p.gtu}</span>}
                                     </td>
                                     <td>
                                         <RowActions onEdit={() => edit(p)} onDelete={() => remove(p)} />
@@ -141,6 +151,20 @@ export default function Products({ products, vatRates }: { products: Product[]; 
                             </Select>
                         </Field>
                     </div>
+                    <Field
+                        label={t('GTU code')}
+                        error={form.errors.gtu}
+                        hint={t('Copied to the invoice line when you pick this product.')}
+                    >
+                        <Select value={form.data.gtu} onChange={set('gtu')}>
+                            <option value="">{t('None')}</option>
+                            {gtuCodes.map((code) => (
+                                <option key={code} value={code}>
+                                    {code}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
                     <div className="flex justify-end gap-2 pt-2">
                         <Button variant="secondary" onClick={close}>
                             {t('Cancel')}

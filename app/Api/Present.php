@@ -59,7 +59,7 @@ final class Present
      */
     public static function product(Product $p): array
     {
-        return $p->only(['id', 'name', 'unit', 'net_price', 'vat_rate']);
+        return $p->only(['id', 'name', 'unit', 'net_price', 'vat_rate', 'gtu']);
     }
 
     /**

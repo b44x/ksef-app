@@ -752,5 +752,7 @@
     "Delete this webhook?": "Usunąć ten webhook?",
     "Each message carries X-Ksef-Signature: sha256=HMAC of the body with the secret. Answer with 2xx; failures are retried.": "Każda wiadomość ma nagłówek X-Ksef-Signature: sha256=HMAC treści z sekretem. Odpowiedz kodem 2xx; błędy są ponawiane.",
     "Address (https)": "Adres (https)",
-    "Add": "Dodaj"
+    "Add": "Dodaj",
+    "GTU code": "Kod GTU",
+    "Copied to the invoice line when you pick this product.": "Trafia do pozycji faktury po wybraniu tego produktu."
 }

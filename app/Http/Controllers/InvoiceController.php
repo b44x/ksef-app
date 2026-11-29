@@ -696,7 +696,7 @@ class InvoiceController extends Controller
             'defaultSeriesId' => $company->numberingSeries()->where('is_default', true)->value('id'),
             'contractors' => $company->contractors()->orderBy('name')->get(['id', 'name', 'nip', 'address_line1', 'address_line2', 'country']),
             'series' => $company->numberingSeries()->orderBy('name')->get(['id', 'name']),
-            'products' => $company->products()->orderBy('name')->get(['id', 'name', 'unit', 'net_price', 'vat_rate']),
+            'products' => $company->products()->orderBy('name')->get(['id', 'name', 'unit', 'net_price', 'vat_rate', 'gtu']),
             'advanceCandidates' => $company->invoices()->where('kind', 'advance')->where('status', InvoiceStatus::Accepted)->whereNotNull('ksef_number')->with('contractor:id,name')->orderByDesc('issue_date')->get()->map(fn (Invoice $a): array => ['id' => $a->id, 'number' => $a->number, 'contractor_id' => $a->contractor_id, 'currency' => $a->currency, 'amount' => $a->advance_amount])->all(),
             'currencies' => Currencies::CODES,
             'gtuCodes' => array_map(static fn (Gtu $g): string => $g->value, Gtu::cases()),

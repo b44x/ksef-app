@@ -13,8 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $unit
  * @property string $net_price
  * @property string $vat_rate
+ * @property string|null $gtu
  */
-#[Fillable(['name', 'unit', 'net_price', 'vat_rate'])]
+#[Fillable(['name', 'unit', 'net_price', 'vat_rate', 'gtu'])]
 class Product extends Model
 {
     /**

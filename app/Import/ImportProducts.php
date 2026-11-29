@@ -15,6 +15,7 @@ final class ImportProducts
         'unit' => ['unit', 'jednostka', 'jm', 'j.m.', 'j. m.'],
         'net_price' => ['net price', 'net_price', 'price', 'cena', 'cena netto'],
         'vat_rate' => ['vat', 'vat rate', 'vat_rate', 'stawka', 'stawka vat'],
+        'gtu' => ['gtu'],
     ];
 
     public function __invoke(Company $company, string $path): ImportResult
@@ -32,6 +33,7 @@ final class ImportProducts
                     'net_price' => str_replace([' ', "\u{a0}", ','], ['', '', '.'], $values['net_price']),
                     // "23%" and "ZW" are what people type; the codes are "23" and "zw".
                     'vat_rate' => self::rate($values['vat_rate']),
+                    'gtu' => self::gtu($values['gtu']),
                 ];
 
                 $validator = Validator::make($data, ProductRequest::baseRules());
@@ -53,6 +55,16 @@ final class ImportProducts
         });
 
         return new ImportResult($created, $updated, $errors);
+    }
+
+    /** "GTU_01", "gtu 1" and "01" all mean GTU_01; an empty cell means none. */
+    private static function gtu(string $text): ?string
+    {
+        if (preg_match('/(\d{1,2})\s*$/', $text, $m) !== 1) {
+            return $text === '' ? null : $text;
+        }
+
+        return sprintf('GTU_%02d', (int) $m[1]);
     }
 
     private static function rate(string $text): string

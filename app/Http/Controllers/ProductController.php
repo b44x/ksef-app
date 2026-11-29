@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ScopedToCompany;
 use App\Http\Requests\ProductRequest;
 use App\Models\Company;
 use App\Models\Product;
+use B4x\Ksef\Invoice\Gtu;
 use B4x\Ksef\Invoice\VatRate;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -23,8 +24,9 @@ class ProductController extends Controller
         }
 
         return Inertia::render('Products', [
-            'products' => $company->products()->orderBy('name')->get(['id', 'name', 'unit', 'net_price', 'vat_rate']),
+            'products' => $company->products()->orderBy('name')->get(['id', 'name', 'unit', 'net_price', 'vat_rate', 'gtu']),
             'vatRates' => array_map(static fn (VatRate $rate): string => $rate->value, VatRate::cases()),
+            'gtuCodes' => array_map(static fn (Gtu $g): string => $g->value, Gtu::cases()),
         ]);
     }
 
