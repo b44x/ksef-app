@@ -67,7 +67,7 @@ class InvoiceController extends Controller
             return redirect()->route('company.edit');
         }
 
-        return $this->form($company, null, $request->query('kind') === 'proforma' ? 'proforma' : 'vat');
+        return $this->form($company, null, in_array($request->query('kind'), ['proforma', 'advance', 'settlement'], true) ? (string) $request->query('kind') : 'vat');
     }
 
     public function edit(Invoice $invoice): Response|RedirectResponse

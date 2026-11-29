@@ -21,6 +21,13 @@ export function QuickSearch({ open, onClose }: { open: boolean; onClose: () => v
     const [active, setActive] = useState(0);
     const input = useRef<HTMLInputElement>(null);
 
+    // The dialog puts the focus on its close button; the field is what the person wants to type in.
+    useEffect(() => {
+        if (!open) return;
+        const timer = setTimeout(() => input.current?.focus(), 50);
+        return () => clearTimeout(timer);
+    }, [open]);
+
     useEffect(() => {
         if (query.trim().length < 2) {
             return;
@@ -58,7 +65,6 @@ export function QuickSearch({ open, onClose }: { open: boolean; onClose: () => v
                     <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
                     <input
                         ref={input}
-                        autoFocus
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={(e) => {

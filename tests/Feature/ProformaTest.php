@@ -127,6 +127,9 @@ class ProformaTest extends TestCase
         $this->post("/invoices/{$vat->id}/convert")->assertForbidden();
 
         $this->get('/invoices/create?kind=proforma')->assertInertia(fn (Assert $page) => $page->where('kind', 'proforma'));
+        $this->get('/invoices/create?kind=advance')->assertInertia(fn (Assert $page) => $page->where('kind', 'advance'));
+        $this->get('/invoices/create?kind=settlement')->assertInertia(fn (Assert $page) => $page->where('kind', 'settlement'));
+        $this->get('/invoices/create?kind=bogus')->assertInertia(fn (Assert $page) => $page->where('kind', 'vat'));
         $this->get('/invoices/create')->assertInertia(fn (Assert $page) => $page->where('kind', 'vat'));
     }
 }
