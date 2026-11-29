@@ -44,6 +44,8 @@ The totals next to the lines are computed by the SDK as you type, never in the b
 - **Print** any issued or received invoice as a PDF, in Polish or English, with the KSeF QR codes; design your own
   templates (layout, colour, font, logo, what is shown) in an editor with a live preview.
 - **Polish VAT details**: split payment (MPP), cash accounting, VAT exemption basis, GTU codes.
+- **Several companies** in one installation, switched from the top bar.
+- **Suppliers**: due dates of purchase invoices, "mark as paid", and what you still owe on the dashboard.
 - **Bank statement import**: upload the CSV from your bank and confirm the suggested payments.
 - **Audit log** of what happened to the books and settings, with who and when.
 - **Advance and final invoices** (ZAL/ROZ), with the final one showing only what remains to pay.
