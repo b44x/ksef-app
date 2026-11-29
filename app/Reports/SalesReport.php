@@ -31,6 +31,21 @@ final class SalesReport
             ->orderBy('issue_date')->orderBy('id')->get();
     }
 
+    /** The sales register of the period as CSV, one line per invoice. */
+    public function registerCsv(CarbonImmutable $from, CarbonImmutable $to): string
+    {
+        $rows = [];
+        foreach ($this->invoices($from, $to) as $i) {
+            $rows[] = [
+                $i->number, $i->issue_date->toDateString(), $i->sale_date?->toDateString(), $i->due_date?->toDateString(),
+                $i->contractor->name, $i->contractor->nip, $i->currency, $i->net_total, $i->vat_total, $i->gross_total,
+                $i->paidAmount()->toString(2), $i->status->value, $i->ksef_number,
+            ];
+        }
+
+        return CsvWriter::render(['Number', 'Issue date', 'Sale date', 'Due date', 'Buyer', 'Buyer NIP', 'Currency', 'Net', 'VAT', 'Gross', 'Paid', 'Status', 'KSeF number'], $rows);
+    }
+
     /**
      * Count, net, VAT and gross for the period, per currency.
      *

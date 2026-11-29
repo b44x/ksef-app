@@ -84,6 +84,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [ ] Packaging, signing and notarisation, auto-update
 
 - [x] A product remembers its GTU code; picking it fills the invoice line (CSV import understands a GTU column)
+- [x] One-click ZIP for the accountant: sales and purchase registers (with KSeF numbers), the invoices as XML and PDF
 
 ## M7: Integrations
 - [x] Read-only REST API (`/api/v1`: invoices, PDF, contractors, products, purchases) with per-company bearer tokens (stored as hashes, shown once)

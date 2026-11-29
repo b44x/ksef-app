@@ -12,9 +12,14 @@ use App\Models\User;
 use App\Reports\SalesReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\FakeGateway;
+use Tests\Support\PurchaseXml;
 use Tests\TestCase;
+use ZipArchive;
 
 class ReportTest extends TestCase
 {
@@ -39,6 +44,17 @@ class ReportTest extends TestCase
         $invoice->lines()->create(['position' => 1, 'name' => 'Usługa', 'unit' => 'szt.', 'quantity' => '1', 'unit_net_price' => $price, 'vat_rate' => $rate]);
 
         return app(IssueInvoice::class)($invoice);
+    }
+
+    /**
+     * @param  TestResponse<Response>  $response
+     */
+    private function downloaded(TestResponse $response): string
+    {
+        $base = $response->baseResponse;
+        $this->assertInstanceOf(BinaryFileResponse::class, $base);
+
+        return $base->getFile()->getPathname();
     }
 
     private function pay(Invoice $invoice, string $amount, string $date): void
@@ -127,5 +143,51 @@ class ReportTest extends TestCase
             ->where('kpi.sales.0.net', '1000.00')
             ->where('kpi.receivables.0.outstanding', '1230.00')
             ->where('kpi.receivables.0.overdue', '1230.00'));
+    }
+
+    public function test_the_accountant_package_holds_both_registers_and_the_xml_of_the_period_only(): void
+    {
+        $this->sale('2026-11-03', 'Acme', '1000.00');
+        $this->sale('2026-10-03', 'Acme', '50.00');
+        $this->company->receivedInvoices()->create(['ksef_number' => PurchaseXml::ksefNumber(1), 'xml' => PurchaseXml::make('FV/1/2026'), 'number' => 'FV/1/2026', 'type' => 'VAT', 'issue_date' => '2026-11-20', 'seller_name' => 'Dostawca', 'seller_nip' => '7762811692', 'currency' => 'PLN', 'gross' => '349.95', 'received_at' => now()]);
+        $this->company->receivedInvoices()->create(['ksef_number' => PurchaseXml::ksefNumber(2), 'xml' => '<x/>', 'number' => 'OLD', 'type' => 'VAT', 'issue_date' => '2026-09-20', 'seller_name' => 'Old', 'currency' => 'PLN', 'gross' => '1.00', 'received_at' => now()]);
+
+        $response = $this->get('/reports/package.zip?period=custom&from=2026-11-01&to=2026-11-30&pdf=1')->assertOk()->assertDownload();
+        $file = $this->downloaded($response);
+        $copy = tempnam(sys_get_temp_dir(), 'zip-test');
+        copy($file, $copy);
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($copy));
+        $names = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $names[] = $zip->getNameIndex($i);
+        }
+        sort($names);
+
+        $this->assertSame(['sprzedaz.csv', 'sprzedaz/FV-001.pdf', 'sprzedaz/FV-001.xml', 'zakupy.csv', 'zakupy/'.PurchaseXml::ksefNumber(1).'.pdf', 'zakupy/'.PurchaseXml::ksefNumber(1).'.xml'], $names);
+        $this->assertStringContainsString('FV/001', (string) $zip->getFromName('sprzedaz.csv'));
+        $this->assertStringNotContainsString('OLD', (string) $zip->getFromName('zakupy.csv'));
+        $this->assertStringStartsWith('%PDF', (string) $zip->getFromName('sprzedaz/FV-001.pdf'));
+        $zip->close();
+        unlink($copy);
+    }
+
+    public function test_the_package_without_pdf_is_xml_and_registers_only_and_an_accountant_may_download_it(): void
+    {
+        $this->sale('2026-11-03', 'Acme', '1000.00');
+        $accountant = User::factory()->create();
+        $accountant->role = 'accountant';
+        $accountant->save();
+        $this->actingAs($accountant);
+
+        $file = $this->downloaded($this->get('/reports/package.zip?period=custom&from=2026-11-01&to=2026-11-30')->assertOk());
+        $copy = tempnam(sys_get_temp_dir(), 'zip-test');
+        copy($file, $copy);
+        $zip = new ZipArchive;
+        $zip->open($copy);
+        $this->assertNotFalse($zip->locateName('sprzedaz/FV-001.xml'));
+        $this->assertFalse($zip->locateName('sprzedaz/FV-001.pdf'));
+        $zip->close();
+        unlink($copy);
     }
 }

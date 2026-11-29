@@ -77,6 +77,7 @@ Route::middleware(['auth', 'read-only-for-accountants'])->group(function () {
     Route::get('/backup', [BackupController::class, 'download'])->name('backup.download');
     Route::get('/reports', [ReportController::class, 'show'])->name('reports.show');
     Route::get('/reports/sales.csv', [ReportController::class, 'register'])->name('reports.register');
+    Route::get('/reports/package.zip', [ReportController::class, 'package'])->name('reports.package');
     Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
     Route::post('/templates', [TemplateController::class, 'store'])->name('templates.store');
     Route::post('/templates/preview', [TemplateController::class, 'preview'])->name('templates.preview');

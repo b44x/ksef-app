@@ -17,7 +17,7 @@ class ReadOnlyForAccountants
     private const ALLOWED = [
         'dashboard', 'invoices.index', 'invoices.show', 'invoices.pdf', 'invoices.xml', 'invoices.upo-pdf',
         'purchases.index', 'purchases.show', 'purchases.pdf', 'purchases.xml',
-        'reports.show', 'reports.register', 'contractors.index', 'products.index', 'series.index',
+        'reports.show', 'reports.register', 'reports.package', 'contractors.index', 'products.index', 'series.index',
         'recurring.index', 'audit.index', 'templates.index', 'search',
         'locale', 'logout', 'company.switch',
     ];

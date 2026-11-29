@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { BarChart3, Download } from 'lucide-react';
+import { Archive, BarChart3, Download } from 'lucide-react';
 import { useState } from 'react';
 import { BarChart, type MonthPoint } from '../Components/BarChart';
 import { Button } from '../Components/Button';
@@ -56,12 +56,20 @@ export default function Reports({ period, totals, byRate, customers, monthly, re
                 title={t('Reports')}
                 description={t('Sales, VAT, customers and what you are still owed.')}
                 actions={
-                    <a href={`/reports/sales.csv?${query}`}>
-                        <Button variant="secondary">
-                            <Download className="size-4" />
-                            {t('Sales register (CSV)')}
-                        </Button>
-                    </a>
+                    <div className="flex flex-wrap gap-2">
+                        <a href={`/reports/sales.csv?${query}`}>
+                            <Button variant="secondary">
+                                <Download className="size-4" />
+                                {t('Sales register (CSV)')}
+                            </Button>
+                        </a>
+                        <a href={`/reports/package.zip?${query}&pdf=1`}>
+                            <Button variant="secondary">
+                                <Archive className="size-4" />
+                                {t('Package for the accountant (ZIP)')}
+                            </Button>
+                        </a>
+                    </div>
                 }
             />
 

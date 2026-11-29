@@ -6,6 +6,8 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ImportTest extends TestCase
@@ -93,7 +95,7 @@ class ImportTest extends TestCase
 
         $this->post('/products', ['name' => 'Własny', 'unit' => 'szt.', 'net_price' => '5', 'vat_rate' => '23', 'gtu' => 'GTU_05'])->assertSessionHasNoErrors();
         $this->post('/products', ['name' => 'Zły', 'unit' => 'szt.', 'net_price' => '5', 'vat_rate' => '23', 'gtu' => 'GTU_77'])->assertSessionHasErrors('gtu');
-        $this->get('/invoices/create')->assertInertia(fn ($page) => $page->where('products', fn ($p) => collect($p)->contains('gtu', 'GTU_05')));
+        $this->get('/invoices/create')->assertInertia(fn (Assert $page) => $page->where('products', fn (Collection $p) => $p->contains('gtu', 'GTU_05')));
     }
 
     public function test_a_windows_1250_file_is_read_as_such(): void
