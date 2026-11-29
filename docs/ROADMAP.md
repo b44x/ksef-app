@@ -63,6 +63,8 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 
 - [x] Mail server settings in the app (encrypted), used for invoices and summaries; MAIL_* stays the fallback
 
+- [x] Contractor list shows how many invoices each buyer has and what they still owe
+
 ## M6: Desktop
 - [x] CI builds unsigned installers for Windows and macOS (see docs/DESKTOP.md)
 - [x] The desktop app starts its own queue worker and scheduler (NativePHP child processes; written from the package API, not yet run in a real installer)

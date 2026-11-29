@@ -9,6 +9,7 @@ import { RowActions } from '../Components/RowActions';
 import { Alert, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
+import { useMoney } from '../lib/format';
 
 interface Contractor {
     id: number;
@@ -18,12 +19,16 @@ interface Contractor {
     address_line1: string;
     address_line2: string | null;
     email: string | null;
+    invoices: number;
+    owed: string;
+    overdue: boolean;
 }
 
 const empty = { name: '', nip: '', country: 'PL', address_line1: '', address_line2: '', email: '' };
 
 export default function Contractors({ contractors }: { contractors: Contractor[] }) {
     const t = useT();
+    const money = useMoney();
     const [open, setOpen] = useState(false);
     const [importing, setImporting] = useState(false);
     const [editing, setEditing] = useState<number | null>(null);
@@ -140,6 +145,8 @@ export default function Contractors({ contractors }: { contractors: Contractor[]
                                 <th>{t('Name')}</th>
                                 <th>{t('NIP')}</th>
                                 <th>{t('Address')}</th>
+                                <th className="text-right">{t('Invoices')}</th>
+                                <th className="text-right">{t('Owes')}</th>
                                 <th />
                             </tr>
                         </thead>
@@ -154,6 +161,12 @@ export default function Contractors({ contractors }: { contractors: Contractor[]
                                     <td className="text-muted">
                                         {c.address_line1}
                                         {c.address_line2 ? `, ${c.address_line2}` : ''} · {c.country}
+                                    </td>
+                                    <td className="text-right tabular-nums">{c.invoices}</td>
+                                    <td
+                                        className={`text-right tabular-nums ${c.overdue ? 'font-medium text-danger' : ''}`}
+                                    >
+                                        {Number(c.owed) > 0 ? money(c.owed, 'PLN') : '—'}
                                     </td>
                                     <td>
                                         <RowActions onEdit={() => edit(c)} onDelete={() => remove(c)} />

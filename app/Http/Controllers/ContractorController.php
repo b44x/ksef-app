@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InvoiceStatus;
 use App\Http\Controllers\Concerns\ScopedToCompany;
 use App\Http\Requests\ContractorRequest;
 use App\Lookup\LookupFailed;
 use App\Lookup\WhiteList;
 use App\Models\Company;
 use App\Models\Contractor;
+use App\Models\Invoice;
 use B4x\Ksef\Exception\ValidationException;
+use B4x\Ksef\Support\Decimal;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,8 +30,21 @@ class ContractorController extends Controller
             return redirect()->route('company.edit');
         }
 
+        // What each buyer has bought and still owes (złoty only: sums of different currencies are not added).
+        $sales = $company->invoices()->withSum('payments', 'amount')
+            ->whereIn('status', [InvoiceStatus::Issued, InvoiceStatus::Sending, InvoiceStatus::Accepted])->where('kind', 'vat')->whereNotNull('gross_total')->get()->groupBy('contractor_id');
+
         return Inertia::render('Contractors', [
-            'contractors' => $company->contractors()->orderBy('name')->get(['id', 'name', 'nip', 'country', 'address_line1', 'address_line2', 'email']),
+            'contractors' => $company->contractors()->orderBy('name')->get(['id', 'name', 'nip', 'country', 'address_line1', 'address_line2', 'email'])->map(function (Contractor $c) use ($sales): array {
+                $own = $sales[$c->id] ?? new EloquentCollection;
+                $owed = $own->where('currency', 'PLN')->reduce(fn (Decimal $sum, Invoice $i): Decimal => $sum->add($i->outstanding()), Decimal::zero());
+
+                return $c->only(['id', 'name', 'nip', 'country', 'address_line1', 'address_line2', 'email']) + [
+                    'invoices' => $own->count(),
+                    'owed' => $owed->toString(2),
+                    'overdue' => $own->contains(fn (Invoice $i): bool => $i->isOverdue()),
+                ];
+            })->all(),
         ]);
     }
 

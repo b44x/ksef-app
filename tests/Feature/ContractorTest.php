@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\Contractor;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -82,5 +83,32 @@ class ContractorTest extends TestCase
         Company::query()->delete();
 
         $this->get('/contractors')->assertRedirect(route('company.edit'));
+    }
+
+    public function test_the_list_shows_what_each_buyer_has_bought_and_still_owes(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $company = $this->company;
+        $buyer = $company->contractors()->create(['name' => 'Acme', 'nip' => '7762811692', 'country' => 'PL', 'address_line1' => 'y']);
+        $quiet = $company->contractors()->create(['name' => 'Zeta', 'nip' => '5260250995', 'country' => 'PL', 'address_line1' => 'z']);
+        $series = $company->numberingSeries()->create(['name' => 'S', 'format' => 'FV/{NNN}', 'reset' => 'never']);
+        foreach (['100.00' => '2020-01-01', '50.00' => '2049-01-01'] as $gross => $due) {
+            $invoice = $company->invoices()->create(['contractor_id' => $buyer->id, 'numbering_series_id' => $series->id, 'issue_date' => '2026-12-01', 'due_date' => $due]);
+            $invoice->forceFill(['status' => 'accepted', 'gross_total' => $gross, 'net_total' => $gross, 'vat_total' => '0.00'])->save();
+        }
+        $paid = new Payment(['amount' => '30.00', 'paid_on' => '2026-12-02']);
+        $paid->company_id = $company->id;
+        $company->invoices()->where('gross_total', '100.00')->first()->payments()->save($paid);
+
+        $rows = [];
+        foreach ($this->get('/contractors')->viewData('page')['props']['contractors'] as $row) {
+            $rows[$row['name']] = $row;
+        }
+
+        $this->assertSame(2, $rows['Acme']['invoices']);
+        $this->assertSame('120.00', $rows['Acme']['owed'], '100.00 less 30.00 paid, plus 50.00.');
+        $this->assertTrue($rows['Acme']['overdue']);
+        $this->assertSame(0, $rows['Zeta']['invoices']);
+        $this->assertSame('0.00', $rows['Zeta']['owed']);
     }
 }
