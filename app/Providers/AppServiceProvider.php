@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Audit\AuditObserver;
 use App\Ksef\KsefGateway;
 use App\Ksef\SdkKsefGateway;
+use App\Models\Invoice;
+use App\Models\InvoiceEmail;
+use App\Models\Payment;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +41,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // The audit log hears about the things that matter to the books.
+        $audit = new AuditObserver;
+        Invoice::updated(fn (Invoice $i) => $audit->updatedInvoice($i));
+        Invoice::deleted(fn (Invoice $i) => $audit->deletedInvoice($i));
+        Payment::created(fn (Payment $p) => $audit->createdPayment($p));
+        Payment::deleted(fn (Payment $p) => $audit->deletedPayment($p));
+        InvoiceEmail::created(fn (InvoiceEmail $e) => $audit->createdEmail($e));
     }
 }

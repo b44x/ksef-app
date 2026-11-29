@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Audit\Audit;
+use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -19,6 +21,7 @@ class BackupController extends Controller
             return back()->withErrors(['backup' => __('Backups from here need the SQLite database. Use your database\'s own dump tool (pg_dump, mysqldump).')]);
         }
 
+        Audit::record('backup.downloaded', Company::current()?->id);
         $file = storage_path('app/backup-'.bin2hex(random_bytes(6)).'.sqlite');
         DB::statement('VACUUM INTO '.DB::connection()->getPdo()->quote($file));
 

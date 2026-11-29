@@ -28,7 +28,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] Availability banner (production only: the TEST availability service shows made-up failures)
 - [x] Offline invoices: the Offline certificate, QR codes I and II, the delivery deadline, a reminder on the dashboard, delivery with one click
 - [ ] Error handling in the UI: rejected invoices explained, retries without duplicates
-- [ ] Audit log; backup and restore
+- [x] Audit log (issuing, sending, KSeF verdicts, payments, deletions, e-mails, settings, backups); backup download
 
 ## M5: PDF and polish
 - [x] PDF of issued and received invoices (Polish or English, with the KSeF QR codes)

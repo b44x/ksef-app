@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Audit\Audit;
 use App\Enums\AuthMethod;
 use App\Enums\KsefEnvironment;
 use App\Models\Company;
@@ -33,6 +34,8 @@ final class SaveCompany
             'auth_method' => $method,
             'credentials' => $this->credentials($company, $method, $data),
         ])->save();
+
+        Audit::record('company.saved', $company->id, $company->name, ['environment' => $environment->value, 'auth_method' => $method->value, 'login_changed' => $loginChanged]);
 
         if ($loginChanged) {
             $company->tokens()->delete();

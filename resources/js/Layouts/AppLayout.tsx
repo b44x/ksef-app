@@ -13,6 +13,7 @@ import {
     Package,
     Palette,
     Repeat,
+    ScrollText,
     Users,
     X,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ const nav = [
     { href: '/products', label: 'Products', icon: Package },
     { href: '/series', label: 'Numbering', icon: Hash },
     { href: '/templates', label: 'Templates', icon: Palette },
+    { href: '/audit', label: 'Audit log', icon: ScrollText },
     { href: '/company', label: 'Company', icon: Building2 },
 ];
 

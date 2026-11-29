@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Audit\Audit;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ class MailServerController extends Controller
         abort_if($company === null, 404);
 
         if ($request->boolean('remove')) {
+            Audit::record('mail_server.removed', $company->id);
             $company->forceFill(['smtp' => null])->save();
 
             return back()->with('status', __('The mail server was removed; the one from the environment is used.'));
@@ -38,6 +40,7 @@ class MailServerController extends Controller
             $password = $previous['password'];
         }
 
+        Audit::record('mail_server.changed', $company->id, $data['host']);
         $company->forceFill(['smtp' => [
             'host' => $data['host'],
             'port' => (int) $data['port'],
