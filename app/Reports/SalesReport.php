@@ -27,7 +27,7 @@ final class SalesReport
             ->whereIn('status', [InvoiceStatus::Issued, InvoiceStatus::Sending, InvoiceStatus::Accepted])
             ->where('kind', 'vat')
             ->whereNotNull('gross_total')
-            ->whereBetween('issue_date', [$from->toDateString(), $to->toDateString()])
+            ->whereDate('issue_date', '>=', $from->toDateString())->whereDate('issue_date', '<=', $to->toDateString())
             ->orderBy('issue_date')->orderBy('id')->get();
     }
 

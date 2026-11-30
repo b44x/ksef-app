@@ -39,7 +39,7 @@ final class AccountantPackage
             }
         }
 
-        $purchases = $company->receivedInvoices()->whereBetween('issue_date', [$from->toDateString(), $to->toDateString()])->orderBy('issue_date')->orderBy('id')->get();
+        $purchases = $company->receivedInvoices()->whereDate('issue_date', '>=', $from->toDateString())->whereDate('issue_date', '<=', $to->toDateString())->orderBy('issue_date')->orderBy('id')->get();
         $zip->addFromString('zakupy.csv', $this->purchasesCsv($purchases->all()));
         foreach ($purchases as $purchase) {
             $base = 'zakupy/'.self::unique($names, self::safe($purchase->ksef_number));

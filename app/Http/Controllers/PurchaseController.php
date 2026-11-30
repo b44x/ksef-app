@@ -48,8 +48,8 @@ class PurchaseController extends Controller
                     ->whereRaw("seller_name like ? escape '!'", [$like])->orWhereRaw("number like ? escape '!'", [$like])
                     ->orWhereRaw("seller_nip like ? escape '!'", [$like])->orWhereRaw("ksef_number like ? escape '!'", [$like]));
             })
-            ->when($filters['from'] ?? null, fn ($query, string $d) => $query->where('issue_date', '>=', $d))
-            ->when($filters['to'] ?? null, fn ($query, string $d) => $query->where('issue_date', '<=', $d))
+            ->when($filters['from'] ?? null, fn ($query, string $d) => $query->whereDate('issue_date', '>=', $d))
+            ->when($filters['to'] ?? null, fn ($query, string $d) => $query->whereDate('issue_date', '<=', $d))
             ->when($filters['unread'] ?? false, fn ($query) => $query->whereNull('read_at'))
             ->when($filters['unpaid'] ?? false, fn ($query) => $query->whereNull('paid_on'))
             ->orderByDesc('issue_date')->orderByDesc('id')

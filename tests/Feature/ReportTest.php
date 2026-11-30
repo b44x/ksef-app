@@ -190,4 +190,14 @@ class ReportTest extends TestCase
         $zip->close();
         unlink($copy);
     }
+
+    public function test_an_invoice_issued_on_the_last_day_of_the_period_is_counted(): void
+    {
+        $this->sale('2026-11-30', 'Acme', '100.00');
+        $this->sale('2026-11-01', 'Acme', '200.00');
+        $report = new SalesReport($this->company);
+
+        $this->assertCount(2, $report->invoices(CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30')));
+        $this->assertCount(1, $report->invoices(CarbonImmutable::parse('2026-11-30'), CarbonImmutable::parse('2026-11-30')));
+    }
 }
