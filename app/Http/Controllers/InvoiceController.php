@@ -178,6 +178,13 @@ class InvoiceController extends Controller
                 'to' => $invoice->contractor->email ?? '',
                 'subject' => __('Invoice :number from :company', ['number' => (string) $invoice->number, 'company' => $invoice->company->name]),
                 'message' => __("Hello,\n\nPlease find invoice :number attached.\n\nBest regards,\n:company", ['number' => (string) $invoice->number, 'company' => $invoice->company->name]),
+                // A polite nudge for an invoice that is late: what is owed, since when, and where to pay.
+                'can_remind' => $invoice->isPrintable() && $invoice->isOverdue(),
+                'reminder_subject' => __('Payment reminder: invoice :number', ['number' => (string) $invoice->number]),
+                'reminder_message' => __("Hello,\n\nOur records show that invoice :number is still unpaid: :amount was due on :due.\n:account\nIf you have already paid, please ignore this message. The invoice is attached again.\n\nBest regards,\n:company", [
+                    'number' => (string) $invoice->number, 'amount' => $invoice->outstanding()->toString(2).' '.$invoice->currency, 'due' => $invoice->due_date?->toDateString() ?? '',
+                    'account' => $invoice->bank_account !== null && $invoice->bank_account !== '' ? __('Account: :account', ['account' => $invoice->bank_account])."\n" : '', 'company' => $invoice->company->name,
+                ]),
                 'sent' => $invoice->emails->map(fn ($e): array => ['to' => $e->to, 'at' => $e->created_at->toIso8601String()])->all(),
             ],
             'today' => now()->toDateString(),

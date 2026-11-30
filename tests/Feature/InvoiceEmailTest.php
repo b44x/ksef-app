@@ -7,6 +7,7 @@ use App\Ksef\KsefGateway;
 use App\Mail\InvoiceMail;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -104,5 +105,29 @@ class InvoiceEmailTest extends TestCase
         $this->post("/invoices/{$foreign->id}/email", $this->payload())->assertNotFound();
 
         Mail::assertNothingSent();
+    }
+
+    public function test_a_late_invoice_offers_a_reminder_with_amount_due_date_and_account(): void
+    {
+        $invoice = $this->issued();
+        $invoice->forceFill(['due_date' => '2020-01-15', 'bank_account' => '61109010140000071219812874'])->save();
+
+        $this->get("/invoices/{$invoice->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('email.can_remind', true)
+            ->where('email.reminder_subject', fn (string $s): bool => str_contains($s, 'FV/001/2026'))
+            ->where('email.reminder_message', fn (string $m): bool => str_contains($m, '123.00 PLN') && str_contains($m, '2020-01-15') && str_contains($m, '61109010140000071219812874')));
+    }
+
+    public function test_an_invoice_that_is_not_late_or_is_paid_offers_no_reminder(): void
+    {
+        $invoice = $this->issued();
+        $invoice->forceFill(['due_date' => '2049-01-15'])->save();
+        $this->get("/invoices/{$invoice->id}")->assertInertia(fn (Assert $page) => $page->where('email.can_remind', false));
+
+        $invoice->forceFill(['due_date' => '2020-01-15'])->save();
+        $payment = new Payment(['amount' => '123.00', 'paid_on' => '2020-01-10']);
+        $payment->company_id = $this->company->id;
+        $invoice->payments()->save($payment);
+        $this->get("/invoices/{$invoice->id}")->assertInertia(fn (Assert $page) => $page->where('email.can_remind', false));
     }
 }

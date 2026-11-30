@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import {
+    BellRing,
     CheckCircle2,
     CircleDashed,
     Copy,
@@ -185,7 +186,7 @@ export default function InvoiceShow({
     const proforma = invoice.kind === 'proforma';
     const isSale = !proforma && invoice.status !== 'rejected'; // owed money, repeatable
     const [repeating, setRepeating] = useState(false);
-    const [emailing, setEmailing] = useState(false);
+    const [emailing, setEmailing] = useState<'invoice' | 'reminder' | null>(null);
     const when = (iso: string) =>
         new Date(iso).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'long' });
 
@@ -208,9 +209,15 @@ export default function InvoiceShow({
                         </ButtonLink>
                         <PdfLinks href={`/invoices/${invoice.id}/pdf`} />
                         {canWrite && email.can_send && (
-                            <Button variant="secondary" onClick={() => setEmailing(true)}>
+                            <Button variant="secondary" onClick={() => setEmailing('invoice')}>
                                 <Mail className="size-4" />
                                 {t('Send by e-mail')}
+                            </Button>
+                        )}
+                        {canWrite && email.can_remind && (
+                            <Button variant="secondary" onClick={() => setEmailing('reminder')}>
+                                <BellRing className="size-4" />
+                                {t('Remind about payment')}
                             </Button>
                         )}
                         {canWrite && correction.can_correct && (
@@ -551,7 +558,17 @@ export default function InvoiceShow({
             </div>
 
             {canWrite && email.can_send && (
-                <EmailDialog invoiceId={invoice.id} email={email} open={emailing} onClose={() => setEmailing(false)} />
+                <EmailDialog
+                    key={emailing ?? 'closed'}
+                    invoiceId={invoice.id}
+                    email={
+                        emailing === 'reminder'
+                            ? { ...email, subject: email.reminder_subject, message: email.reminder_message }
+                            : email
+                    }
+                    open={emailing !== null}
+                    onClose={() => setEmailing(null)}
+                />
             )}
 
             {email.sent.length > 0 && (

@@ -13,6 +13,9 @@ export interface EmailInfo {
     to: string;
     subject: string;
     message: string;
+    can_remind: boolean;
+    reminder_subject: string;
+    reminder_message: string;
     sent: { to: string; at: string }[];
 }
 
