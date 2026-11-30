@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\FakeGateway;
 use Tests\TestCase;
@@ -129,5 +130,29 @@ class InvoiceEmailTest extends TestCase
         $payment->company_id = $this->company->id;
         $invoice->payments()->save($payment);
         $this->get("/invoices/{$invoice->id}")->assertInertia(fn (Assert $page) => $page->where('email.can_remind', false));
+    }
+
+    public function test_a_signed_link_shows_the_pdf_without_a_login_and_nothing_else_does(): void
+    {
+        $invoice = $this->issued();
+        $url = null;
+        $this->get("/invoices/{$invoice->id}")->assertInertia(function (Assert $page) use (&$url): void {
+            $page->where('share_url', fn (string $u): bool => str_contains($u, 'signature='));
+            $url = $page->toArray()['props']['share_url'];
+        });
+
+        auth()->logout();
+        $this->get((string) $url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get("/shared/invoices/{$invoice->id}.pdf")->assertForbidden();
+        $this->get((string) preg_replace('/signature=\w+/', 'signature=forged', (string) $url))->assertForbidden();
+        $this->get((string) preg_replace('/lang=\w+/', 'lang=xx', (string) $url))->assertForbidden();
+    }
+
+    public function test_a_draft_cannot_be_opened_even_with_a_valid_signature(): void
+    {
+        $invoice = $this->issued();
+        $invoice->forceFill(['status' => 'draft'])->save();
+
+        $this->get(URL::temporarySignedRoute('invoices.shared', now()->addDay(), ['invoice' => $invoice->id]))->assertNotFound();
     }
 }

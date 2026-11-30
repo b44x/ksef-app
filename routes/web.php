@@ -33,6 +33,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale');
 
+// A buyer opens this without an account: the link is signed (made on the invoice page) and expires after 30 days.
+Route::get('/shared/invoices/{invoice}.pdf', [InvoiceController::class, 'sharedPdf'])->middleware(['signed', 'throttle:60,1'])->name('invoices.shared');
+
 Route::middleware('guest')->group(function () {
     Route::get('/setup', [SetupController::class, 'show'])->name('setup');
     Route::post('/setup', [SetupController::class, 'store']);

@@ -38,6 +38,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -187,6 +188,7 @@ class InvoiceController extends Controller
                 ]),
                 'sent' => $invoice->emails->map(fn ($e): array => ['to' => $e->to, 'at' => $e->created_at->toIso8601String()])->all(),
             ],
+            'share_url' => $invoice->isPrintable() ? URL::temporarySignedRoute('invoices.shared', now()->addDays(30), ['invoice' => $invoice->id, 'lang' => app()->getLocale() === 'en' ? 'en' : 'pl']) : null,
             'today' => now()->toDateString(),
             'qr' => app(InvoiceQr::class)->for($invoice->loadMissing('company')),
             'canSend' => $invoice->status === InvoiceStatus::Issued && ! $invoice->company->needsSigningIn(),
@@ -505,6 +507,20 @@ class InvoiceController extends Controller
         }
 
         return redirect()->route('invoices.edit', $draft);
+    }
+
+    /** The PDF behind a signed link (made on the invoice page): what a buyer opens without an account. The language is part of the signature. */
+    public function sharedPdf(Request $request, Invoice $invoice, InvoiceView $view, InvoicePdf $pdf): HttpResponse
+    {
+        abort_unless($invoice->isPrintable(), 404);
+        $locale = $request->query('lang') === 'en' ? 'en' : 'pl';
+        $name = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $invoice->number).'.pdf';
+
+        return response($pdf->render($view->sales($invoice), $locale, $invoice->printSettings()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$name.'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function pdf(Request $request, Invoice $invoice, InvoiceView $view, InvoicePdf $pdf): HttpResponse

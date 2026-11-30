@@ -86,6 +86,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] A product remembers its GTU code; picking it fills the invoice line (CSV import understands a GTU column)
 - [x] One-click ZIP for the accountant: sales and purchase registers (with KSeF numbers), the invoices as XML and PDF
 - [x] "Remind about payment" on a late invoice: a ready e-mail with the amount, the due date and the account, PDF attached
+- [x] "Copy link to the PDF": a signed link (30 days) the buyer opens without an account
 
 ## M7: Integrations
 - [x] Read-only REST API (`/api/v1`: invoices, PDF, contractors, products, purchases) with per-company bearer tokens (stored as hashes, shown once)

@@ -762,5 +762,7 @@
     "Remind about payment": "Przypomnij o płatności",
     "Payment reminder: invoice :number": "Przypomnienie o płatności: faktura :number",
     "Hello,\n\nOur records show that invoice :number is still unpaid: :amount was due on :due.\n:account\nIf you have already paid, please ignore this message. The invoice is attached again.\n\nBest regards,\n:company": "Dzień dobry,\n\nZ naszych zapisów wynika, że faktura :number nie została jeszcze opłacona: :amount miało zostać zapłacone do :due.\n:account\nJeśli płatność została już dokonana, prosimy zignorować tę wiadomość. Faktura jest w załączniku.\n\nPozdrawiamy,\n:company",
-    "Account: :account": "Numer konta: :account"
+    "Account: :account": "Numer konta: :account",
+    "Copy link to the PDF": "Kopiuj link do PDF",
+    "Link copied": "Link skopiowany"
 }

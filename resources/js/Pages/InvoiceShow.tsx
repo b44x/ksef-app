@@ -9,6 +9,7 @@ import {
     FileCheck2,
     FileText,
     FilePenLine,
+    Link2,
     Mail,
     Repeat,
     Loader2,
@@ -83,6 +84,7 @@ interface Props {
     exchange: { rate: string | null; date: string | null } | null;
     payment: PaymentInfo;
     today: string;
+    share_url: string | null;
     canSend: boolean;
     needsSigning: boolean;
     offline: {
@@ -160,6 +162,7 @@ export default function InvoiceShow({
     exchange,
     payment,
     today,
+    share_url,
     canSend,
     needsSigning,
     offline,
@@ -186,6 +189,7 @@ export default function InvoiceShow({
     const proforma = invoice.kind === 'proforma';
     const isSale = !proforma && invoice.status !== 'rejected'; // owed money, repeatable
     const [repeating, setRepeating] = useState(false);
+    const [copied, setCopied] = useState(false);
     const [emailing, setEmailing] = useState<'invoice' | 'reminder' | null>(null);
     const when = (iso: string) =>
         new Date(iso).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'long' });
@@ -212,6 +216,19 @@ export default function InvoiceShow({
                             <Button variant="secondary" onClick={() => setEmailing('invoice')}>
                                 <Mail className="size-4" />
                                 {t('Send by e-mail')}
+                            </Button>
+                        )}
+                        {share_url && (
+                            <Button
+                                variant="ghost"
+                                onClick={() => {
+                                    void navigator.clipboard?.writeText(share_url);
+                                    setCopied(true);
+                                    window.setTimeout(() => setCopied(false), 2500);
+                                }}
+                            >
+                                <Link2 className="size-4" />
+                                {copied ? t('Link copied') : t('Copy link to the PDF')}
                             </Button>
                         )}
                         {canWrite && email.can_remind && (
