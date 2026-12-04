@@ -306,13 +306,14 @@ export default function InvoiceForm({
             {missingCatalog && (
                 <div className="mb-6">
                     <Alert tone="warning">
-                        {t('Add a contractor and a numbering series first.')}{' '}
-                        <a href="/contractors" className="font-medium underline">
-                            {t('Contractors')}
-                        </a>
-                        {' · '}
-                        <a href="/series" className="font-medium underline">
-                            {t('Numbering')}
+                        {contractors.length === 0
+                            ? t('Add the buyer first: the invoice needs a contractor.')
+                            : t('Add a numbering series first.')}{' '}
+                        <a
+                            href={contractors.length === 0 ? '/contractors' : '/series'}
+                            className="font-medium underline"
+                        >
+                            {contractors.length === 0 ? t('Contractors') : t('Numbering')}
                         </a>
                     </Alert>
                 </div>

@@ -90,6 +90,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] Cost categories on purchase invoices (free text with suggestions), a filter on the list, "Costs by category" in the reports and a column in the accountant package
 - [x] Optional automatic payment reminders (off by default): N days after the due date, then weekly, at most three, only to buyers with an e-mail
 - [x] Company page: "Fetch" fills the seller's name and address from the MF register; a hint on where the KSeF token comes from (shared lookup hook with contractors)
+- [x] The first "New invoice" creates a default numbering series (FV/001/2026), so the first invoice needs no setup; clearer message when the buyer is missing
 
 ## M7: Integrations
 - [x] Read-only REST API (`/api/v1`: invoices, PDF, contractors, products, purchases) with per-company bearer tokens (stored as hashes, shown once)

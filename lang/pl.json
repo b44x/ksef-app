@@ -777,5 +777,8 @@
     "Days after the due date": "Dni po terminie płatności",
     "Then once a week, at most three times. Only buyers with an e-mail address, with the invoice attached.": "Potem raz w tygodniu, najwyżej trzy razy. Tylko nabywcom z adresem e-mail, z fakturą w załączniku.",
     "Fetch fills the name and address from the Ministry of Finance register.": "„Pobierz” uzupełni nazwę i adres z rejestru Ministerstwa Finansów.",
-    "Made in the KSeF portal (Tokens). Needs the permissions to issue and to read invoices.": "Tworzony w portalu KSeF (Tokeny). Potrzebuje uprawnień do wystawiania i odczytu faktur."
+    "Made in the KSeF portal (Tokens). Needs the permissions to issue and to read invoices.": "Tworzony w portalu KSeF (Tokeny). Potrzebuje uprawnień do wystawiania i odczytu faktur.",
+    "VAT invoices": "Faktury VAT",
+    "Add the buyer first: the invoice needs a contractor.": "Najpierw dodaj nabywcę: faktura wymaga kontrahenta.",
+    "Add a numbering series first.": "Najpierw dodaj serię numeracji."
 }

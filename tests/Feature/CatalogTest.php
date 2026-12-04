@@ -93,4 +93,26 @@ class CatalogTest extends TestCase
         $this->assertSame(1, Product::count());
         $this->assertSame(1, NumberingSeries::count());
     }
+
+    public function test_the_first_new_invoice_gets_a_default_series_so_that_no_setup_is_needed(): void
+    {
+        $this->assertSame(0, $this->company->numberingSeries()->count());
+
+        $this->get('/invoices/create')->assertOk();
+        $this->get('/invoices/create')->assertOk();
+
+        $series = $this->company->numberingSeries()->get();
+        $this->assertCount(1, $series, 'Only once.');
+        $this->assertSame('FV/{NNN}/{YYYY}', $series[0]->format);
+        $this->assertTrue($series[0]->is_default);
+    }
+
+    public function test_an_existing_series_is_left_alone(): void
+    {
+        $this->company->numberingSeries()->create(['name' => 'Moja', 'format' => 'X/{NN}', 'reset' => 'never', 'is_default' => true]);
+
+        $this->get('/invoices/create')->assertOk();
+
+        $this->assertSame(['Moja'], $this->company->numberingSeries()->pluck('name')->all());
+    }
 }

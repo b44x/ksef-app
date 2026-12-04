@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InvoiceStatus;
+use App\Enums\NumberReset;
 use App\Enums\OfflineMode;
 use App\Http\Controllers\Concerns\ScopedToCompany;
 use App\Http\Requests\InvoiceRequest;
@@ -77,6 +78,11 @@ class InvoiceController extends Controller
         $company = Company::current();
         if ($company === null) {
             return redirect()->route('company.edit');
+        }
+
+        // A first invoice should not need a trip to the numbering screen: start with the usual "FV/001/2026" series.
+        if (! $company->numberingSeries()->exists()) {
+            $company->numberingSeries()->create(['name' => __('VAT invoices'), 'format' => 'FV/{NNN}/{YYYY}', 'reset' => NumberReset::Yearly, 'is_default' => true]);
         }
 
         return $this->form($company, null, in_array($request->query('kind'), ['proforma', 'advance', 'settlement'], true) ? (string) $request->query('kind') : 'vat');
