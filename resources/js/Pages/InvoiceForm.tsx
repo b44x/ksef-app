@@ -122,7 +122,8 @@ export default function InvoiceForm({
     const money = useMoney();
     const form = useForm({
         kind: documentKind,
-        contractor_id: invoice?.contractor_id ?? ('' as number | ''),
+        // With a single contractor there is nothing to choose.
+        contractor_id: invoice?.contractor_id ?? (contractors.length === 1 ? contractors[0].id : ('' as number | '')),
         numbering_series_id: invoice?.numbering_series_id ?? defaultSeriesId ?? ('' as number | ''),
         issue_date: invoice?.issue_date ?? today,
         sale_date: invoice?.sale_date ?? '',
