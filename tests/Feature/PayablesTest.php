@@ -90,4 +90,38 @@ class PayablesTest extends TestCase
             ->where('kpi.payables.overdue', '100.00')
             ->where('kpi.payables.overdue_count', 1));
     }
+
+    public function test_a_purchase_gets_a_category_that_filters_the_list_and_adds_up_in_the_costs_report(): void
+    {
+        $fuel = $this->purchase(1, null, '100.00');
+        $this->purchase(2, null, '50.00')->forceFill(['category' => 'Paliwo'])->save();
+        $this->purchase(3, null, '25.00');
+
+        $this->post("/purchases/{$fuel->id}/category", ['category' => '  Paliwo '])->assertSessionHasNoErrors();
+        $this->assertSame('Paliwo', ReceivedInvoice::query()->findOrFail($fuel->id)->category);
+
+        $this->get('/purchases?category=Paliwo')->assertInertia(fn (Assert $page) => $page->has('invoices.data', 2)->where('categories', ['Paliwo']));
+        $this->get('/purchases?category=-')->assertInertia(fn (Assert $page) => $page->has('invoices.data', 1));
+
+        $this->get('/reports?period=custom&from=2026-11-01&to=2026-11-30')->assertInertia(fn (Assert $page) => $page
+            ->where('costs.0.category', 'Paliwo')->where('costs.0.gross', '150.00')->where('costs.0.count', 2)
+            ->where('costs.1.category', null)->where('costs.1.gross', '25.00'));
+
+        $this->post("/purchases/{$fuel->id}/category", ['category' => ''])->assertSessionHasNoErrors();
+        $this->assertNull(ReceivedInvoice::query()->findOrFail($fuel->id)->category);
+        $this->post("/purchases/{$fuel->id}/category", ['category' => str_repeat('x', 61)])->assertSessionHasErrors('category');
+    }
+
+    public function test_a_category_cannot_be_set_on_another_companys_purchase_or_by_an_accountant(): void
+    {
+        $other = Company::create(['name' => 'Other', 'nip' => '7762811692', 'environment' => 'test', 'auth_method' => 'token', 'credentials' => ['token' => 't']]);
+        $foreign = $other->receivedInvoices()->create(['ksef_number' => PurchaseXml::ksefNumber(9), 'xml' => '<x/>', 'number' => 'X', 'type' => 'VAT', 'issue_date' => '2026-11-20', 'seller_name' => 'S', 'currency' => 'PLN', 'gross' => '1.00', 'received_at' => now()]);
+        $this->post("/purchases/{$foreign->id}/category", ['category' => 'x'])->assertNotFound();
+
+        $own = $this->purchase(1, null);
+        $accountant = User::factory()->create();
+        $accountant->role = 'accountant';
+        $accountant->save();
+        $this->actingAs($accountant)->post("/purchases/{$own->id}/category", ['category' => 'x'])->assertForbidden();
+    }
 }

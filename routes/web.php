@@ -126,6 +126,7 @@ Route::middleware(['auth', 'read-only-for-accountants'])->group(function () {
     Route::post('/purchases/sync', [PurchaseController::class, 'sync'])->name('purchases.sync');
     Route::get('/purchases/{invoice}', [PurchaseController::class, 'show'])->name('purchases.show');
     Route::get('/purchases/{invoice}/pdf', [PurchaseController::class, 'pdf'])->name('purchases.pdf');
+    Route::post('/purchases/{invoice}/category', [PurchaseController::class, 'setCategory'])->name('purchases.category');
     Route::post('/purchases/{invoice}/paid', [PurchaseController::class, 'markPaid'])->name('purchases.paid');
     Route::delete('/purchases/{invoice}/paid', [PurchaseController::class, 'markUnpaid'])->name('purchases.unpaid');
     Route::get('/purchases/{invoice}/xml', [PurchaseController::class, 'xml'])->name('purchases.xml');

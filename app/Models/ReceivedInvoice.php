@@ -26,8 +26,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $read_at
  * @property Carbon|null $due_date
  * @property Carbon|null $paid_on
+ * @property string|null $category
  */
-#[Fillable(['ksef_number', 'xml', 'number', 'type', 'issue_date', 'seller_name', 'seller_nip', 'currency', 'gross', 'received_at', 'due_date'])]
+#[Fillable(['ksef_number', 'xml', 'number', 'type', 'issue_date', 'seller_name', 'seller_nip', 'currency', 'gross', 'received_at', 'due_date', 'category'])]
 #[Hidden(['xml'])]
 class ReceivedInvoice extends Model
 {

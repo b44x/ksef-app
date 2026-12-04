@@ -2,7 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { Inbox, Loader2, RefreshCw, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../Components/Button';
-import { Input } from '../Components/Form';
+import { Input, Select } from '../Components/Form';
 import { Alert, Badge, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
@@ -22,6 +22,7 @@ interface Row {
     due_date: string | null;
     paid_on: string | null;
     overdue: boolean;
+    category: string | null;
 }
 
 interface Props {
@@ -33,7 +34,8 @@ interface Props {
         from: number | null;
         to: number | null;
     };
-    filters: { q: string; from: string; to: string; unread: boolean; unpaid: boolean };
+    filters: { q: string; from: string; to: string; unread: boolean; unpaid: boolean; category: string };
+    categories: string[];
     sync: { started: boolean; at: string | null; error: string | null; running: boolean; needs_signing: boolean };
     defaultSince: string;
 }
@@ -48,7 +50,7 @@ const kinds: Record<string, string> = {
     KOR_ROZ: 'Correction',
 };
 
-export default function Purchases({ invoices, filters, sync, defaultSince }: Props) {
+export default function Purchases({ invoices, filters, categories, sync, defaultSince }: Props) {
     const t = useT();
     const money = useMoney();
     const { locale, errors } = usePage<SharedProps>().props as SharedProps & { errors: Record<string, string> };
@@ -192,6 +194,24 @@ export default function Purchases({ invoices, filters, sync, defaultSince }: Pro
                                 onChange={(e) => apply({ to: e.target.value })}
                             />
                         </label>
+                        {categories.length > 0 && (
+                            <label>
+                                <span className="sr-only">{t('Category')}</span>
+                                <Select
+                                    aria-label={t('Category')}
+                                    value={filters.category}
+                                    onChange={(e) => apply({ category: e.target.value })}
+                                >
+                                    <option value="">{t('All categories')}</option>
+                                    {categories.map((c) => (
+                                        <option key={c} value={c}>
+                                            {c}
+                                        </option>
+                                    ))}
+                                    <option value="-">{t('Without a category')}</option>
+                                </Select>
+                            </label>
+                        )}
                         <label className="flex h-10 items-center gap-2 text-sm">
                             <input
                                 type="checkbox"
@@ -247,6 +267,7 @@ export default function Purchases({ invoices, filters, sync, defaultSince }: Pro
                                             {i.seller_nip && (
                                                 <div className="text-xs text-muted">NIP {i.seller_nip}</div>
                                             )}
+                                            {i.category && <div className="text-xs text-muted">{i.category}</div>}
                                         </td>
                                         <td>
                                             {i.number}

@@ -37,6 +37,7 @@ class PurchaseController extends Controller
             'to' => ['nullable', 'date_format:Y-m-d'],
             'unread' => ['nullable', 'boolean'],
             'unpaid' => ['nullable', 'boolean'],
+            'category' => ['nullable', 'string', 'max:60'],
         ]);
 
         $invoices = $company->receivedInvoices()
@@ -51,6 +52,7 @@ class PurchaseController extends Controller
             ->when($filters['from'] ?? null, fn ($query, string $d) => $query->whereDate('issue_date', '>=', $d))
             ->when($filters['to'] ?? null, fn ($query, string $d) => $query->whereDate('issue_date', '<=', $d))
             ->when($filters['unread'] ?? false, fn ($query) => $query->whereNull('read_at'))
+            ->when($filters['category'] ?? null, fn ($query, string $c) => $c === '-' ? $query->whereNull('category') : $query->where('category', $c))
             ->when($filters['unpaid'] ?? false, fn ($query) => $query->whereNull('paid_on'))
             ->orderByDesc('issue_date')->orderByDesc('id')
             ->paginate(25)->withQueryString();
@@ -69,6 +71,7 @@ class PurchaseController extends Controller
                 'due_date' => $i->due_date?->toDateString(),
                 'paid_on' => $i->paid_on?->toDateString(),
                 'overdue' => $i->isOverdue(),
+                'category' => $i->category,
             ]),
             'filters' => [
                 'q' => $filters['q'] ?? '',
@@ -76,7 +79,9 @@ class PurchaseController extends Controller
                 'to' => $filters['to'] ?? '',
                 'unread' => (bool) ($filters['unread'] ?? false),
                 'unpaid' => (bool) ($filters['unpaid'] ?? false),
+                'category' => $filters['category'] ?? '',
             ],
+            'categories' => $this->categories($company),
             'sync' => [
                 'started' => $company->purchases_synced_until !== null,
                 'at' => $company->purchases_synced_at?->toIso8601String(),
@@ -115,10 +120,12 @@ class PurchaseController extends Controller
                 'due_date' => $invoice->due_date?->toDateString(),
                 'paid_on' => $invoice->paid_on?->toDateString(),
                 'overdue' => $invoice->isOverdue(),
+                'category' => $invoice->category,
                 'xml' => $invoice->xml,
             ],
             'details' => $details,
             'problem' => $problem,
+            'categories' => $this->categories($invoice->company),
         ]);
     }
 
@@ -160,6 +167,26 @@ class PurchaseController extends Controller
     }
 
     /** Notes that the company has paid this invoice (on the given day, today by default). */
+    /**
+     * The categories in use, for suggestions.
+     *
+     * @return list<string>
+     */
+    private function categories(Company $company): array
+    {
+        return $company->receivedInvoices()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->all();
+    }
+
+    public function setCategory(Request $request, ReceivedInvoice $invoice): RedirectResponse
+    {
+        $this->authorizeOwnership($invoice);
+        $data = $request->validate(['category' => ['nullable', 'string', 'max:60']]);
+        $category = trim((string) ($data['category'] ?? ''));
+        $invoice->forceFill(['category' => $category === '' ? null : $category])->save();
+
+        return back()->with('status', __('Saved.'));
+    }
+
     public function markPaid(Request $request, ReceivedInvoice $invoice): RedirectResponse
     {
         $this->authorizeOwnership($invoice);

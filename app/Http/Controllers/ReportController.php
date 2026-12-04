@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Reports\AccountantPackage;
+use App\Reports\CostReport;
 use App\Reports\ReportPeriod;
 use App\Reports\SalesReport;
 use Carbon\CarbonImmutable;
@@ -34,6 +35,7 @@ class ReportController extends Controller
             'customers' => $report->topCustomers($period->from, $period->to),
             'monthly' => $report->monthly($period->to->isFuture() ? CarbonImmutable::today() : $period->to),
             'receivables' => $report->receivables(),
+            'costs' => (new CostReport($company))->byCategory($period->from, $period->to),
         ]);
     }
 

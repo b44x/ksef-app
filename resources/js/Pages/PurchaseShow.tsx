@@ -1,5 +1,7 @@
 import { router } from '@inertiajs/react';
 import { BadgeCheck, Download, Undo2 } from 'lucide-react';
+import { useState } from 'react';
+import { Input } from '../Components/Form';
 import { PdfLinks } from '../Components/PdfLinks';
 import { Button, ButtonLink } from '../Components/Button';
 import { type Party, PartyBlock } from '../Components/PartyBlock';
@@ -7,6 +9,7 @@ import { Alert, Badge, Card, PageHeader } from '../Components/Ui';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
+import { useCanWrite } from '../lib/useCanWrite';
 
 interface Props {
     invoice: {
@@ -19,7 +22,9 @@ interface Props {
         due_date: string | null;
         paid_on: string | null;
         overdue: boolean;
+        category: string | null;
     };
+    categories: string[];
     details: {
         number: string;
         type: string;
@@ -58,8 +63,10 @@ const labels: Record<string, string> = {
     KOR_ROZ: 'Correction',
 };
 
-export default function PurchaseShow({ invoice, details, problem }: Props) {
+export default function PurchaseShow({ invoice, details, problem, categories }: Props) {
     const t = useT();
+    const canWrite = useCanWrite();
+    const [category, setCategory] = useState(invoice.category ?? '');
     const money = useMoney();
 
     return (
@@ -113,6 +120,37 @@ export default function PurchaseShow({ invoice, details, problem }: Props) {
                     </>
                 }
             />
+
+            {canWrite && (
+                <form
+                    className="mb-6 flex flex-wrap items-center gap-2"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        router.post(`/purchases/${invoice.id}/category`, { category }, { preserveScroll: true });
+                    }}
+                >
+                    <label className="text-sm text-muted" htmlFor="category">
+                        {t('Category')}
+                    </label>
+                    <Input
+                        id="category"
+                        className="max-w-xs"
+                        list="categories"
+                        maxLength={60}
+                        placeholder={t('e.g. Fuel, Rent, Software')}
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                    />
+                    <datalist id="categories">
+                        {categories.map((c) => (
+                            <option key={c} value={c} />
+                        ))}
+                    </datalist>
+                    <Button type="submit" variant="secondary" disabled={category === (invoice.category ?? '')}>
+                        {t('Save')}
+                    </Button>
+                </form>
+            )}
 
             {problem && (
                 <div className="mb-6">

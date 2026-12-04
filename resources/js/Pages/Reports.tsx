@@ -15,6 +15,7 @@ interface Props {
     byRate: { currency: string; rate: string; net: string; vat: string | null }[];
     customers: { name: string; nip: string | null; currency: string; count: number; gross: string }[];
     monthly: MonthPoint[];
+    costs: { category: string | null; currency: string; count: number; gross: string }[];
     receivables: {
         currency: string;
         count: number;
@@ -25,7 +26,7 @@ interface Props {
     }[];
 }
 
-export default function Reports({ period, totals, byRate, customers, monthly, receivables }: Props) {
+export default function Reports({ period, totals, byRate, customers, monthly, receivables, costs }: Props) {
     const t = useT();
     const money = useMoney();
     const [from, setFrom] = useState(period.from);
@@ -197,6 +198,31 @@ export default function Reports({ period, totals, byRate, customers, monthly, re
                                 {customers.map((c) => (
                                     <tr key={c.name + c.currency}>
                                         <td className="font-sans">{c.name}</td>
+                                        <td className="text-right">{c.count}</td>
+                                        <td className="text-right">{money(c.gross, c.currency)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </Table>
+                    )}
+                </Card>
+
+                <Card title={t('Costs by category')} description={t('Purchase invoices of the period, gross.')}>
+                    {costs.length === 0 ? (
+                        <p className="text-sm text-muted">{t('No purchase invoices in this period.')}</p>
+                    ) : (
+                        <Table>
+                            <thead>
+                                <tr>
+                                    <th>{t('Category')}</th>
+                                    <th className="text-right">{t('Invoices')}</th>
+                                    <th className="text-right">{t('Gross')}</th>
+                                </tr>
+                            </thead>
+                            <tbody className="tabular-nums">
+                                {costs.map((c) => (
+                                    <tr key={(c.category ?? '') + c.currency}>
+                                        <td className="font-sans">{c.category ?? t('Without a category')}</td>
                                         <td className="text-right">{c.count}</td>
                                         <td className="text-right">{money(c.gross, c.currency)}</td>
                                     </tr>

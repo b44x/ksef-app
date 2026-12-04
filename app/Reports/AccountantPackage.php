@@ -64,10 +64,10 @@ final class AccountantPackage
     {
         $rows = [];
         foreach ($purchases as $p) {
-            $rows[] = [$p->number, $p->issue_date->toDateString(), $p->seller_name, $p->seller_nip, $p->currency, $p->gross, $p->due_date?->toDateString(), $p->paid_on?->toDateString(), $p->ksef_number];
+            $rows[] = [$p->number, $p->issue_date->toDateString(), $p->seller_name, $p->seller_nip, $p->currency, $p->gross, $p->due_date?->toDateString(), $p->paid_on?->toDateString(), $p->ksef_number, $p->category];
         }
 
-        return CsvWriter::render(['Number', 'Issue date', 'Seller', 'Seller NIP', 'Currency', 'Gross', 'Due date', 'Paid on', 'KSeF number'], $rows);
+        return CsvWriter::render(['Number', 'Issue date', 'Seller', 'Seller NIP', 'Currency', 'Gross', 'Due date', 'Paid on', 'KSeF number', 'Category'], $rows);
     }
 
     private static function safe(string $name): string

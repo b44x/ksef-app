@@ -764,5 +764,12 @@
     "Hello,\n\nOur records show that invoice :number is still unpaid: :amount was due on :due.\n:account\nIf you have already paid, please ignore this message. The invoice is attached again.\n\nBest regards,\n:company": "Dzień dobry,\n\nZ naszych zapisów wynika, że faktura :number nie została jeszcze opłacona: :amount miało zostać zapłacone do :due.\n:account\nJeśli płatność została już dokonana, prosimy zignorować tę wiadomość. Faktura jest w załączniku.\n\nPozdrawiamy,\n:company",
     "Account: :account": "Numer konta: :account",
     "Copy link to the PDF": "Kopiuj link do PDF",
-    "Link copied": "Link skopiowany"
+    "Link copied": "Link skopiowany",
+    "Category": "Kategoria",
+    "All categories": "Wszystkie kategorie",
+    "Without a category": "Bez kategorii",
+    "e.g. Fuel, Rent, Software": "np. Paliwo, Czynsz, Oprogramowanie",
+    "Costs by category": "Koszty wg kategorii",
+    "Purchase invoices of the period, gross.": "Faktury zakupu z okresu, brutto.",
+    "No purchase invoices in this period.": "Brak faktur zakupu w tym okresie."
 }

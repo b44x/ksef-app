@@ -37,6 +37,7 @@ class OfflineInvoiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2026-12-01 10:00:00');   // the dates below are written for this day
         $this->actingAs(User::factory()->create());
         $this->ksef = new FakeGateway;
         $this->app->instance(KsefGateway::class, $this->ksef);
