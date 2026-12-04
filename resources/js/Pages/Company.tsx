@@ -1,5 +1,5 @@
 import { router, useForm, usePage } from '@inertiajs/react';
-import { Check, Download, WifiOff } from 'lucide-react';
+import { Check, Download, Loader2, Search, WifiOff } from 'lucide-react';
 import { Button } from '../Components/Button';
 import ConnectionReport from '../Components/ConnectionReport';
 import { Field, Input, Select, Textarea } from '../Components/Form';
@@ -9,6 +9,7 @@ import { type Notifications, NotificationsCard } from '../Components/Notificatio
 import { Alert, Card, PageHeader } from '../Components/Ui';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
+import { useRegisterLookup } from '../lib/useRegisterLookup';
 import type { SharedProps } from '../types';
 
 interface Option {
@@ -68,7 +69,10 @@ export default function Company({
         passphrase: '',
     });
     const saved = company?.has_secrets && company.auth_method === form.data.auth_method;
+    const { lookup, run: runLookup } = useRegisterLookup();
     const hint = saved ? t('Saved. Leave blank to keep it.') : undefined;
+    const tokenHint =
+        hint ?? t('Made in the KSeF portal (Tokens). Needs the permissions to issue and to read invoices.');
     const secrets = ['token', 'certificate', 'private_key', 'passphrase'] as const;
     const set =
         (name: keyof typeof form.data) =>
@@ -106,8 +110,39 @@ export default function Company({
                         <Field label={t('Company name')} error={form.errors.name} className="sm:col-span-2">
                             <Input value={form.data.name} onChange={set('name')} />
                         </Field>
-                        <Field label={t('NIP')} error={form.errors.nip}>
-                            <Input inputMode="numeric" value={form.data.nip} onChange={set('nip')} />
+                        <Field
+                            label={t('NIP')}
+                            error={form.errors.nip}
+                            hint={
+                                lookup.message ??
+                                t('Fetch fills the name and address from the Ministry of Finance register.')
+                            }
+                        >
+                            <div className="flex gap-2">
+                                <Input inputMode="numeric" value={form.data.nip} onChange={set('nip')} />
+                                <Button
+                                    variant="secondary"
+                                    onClick={() =>
+                                        runLookup(form.data.nip, (body) =>
+                                            form.setData({
+                                                ...form.data,
+                                                name: body.name,
+                                                nip: body.nip,
+                                                address_line1: body.address_line1,
+                                                address_line2: body.address_line2,
+                                            }),
+                                        )
+                                    }
+                                    disabled={lookup.busy || form.data.nip.replace(/\D/g, '').length !== 10}
+                                >
+                                    {lookup.busy ? (
+                                        <Loader2 className="size-4 animate-spin" />
+                                    ) : (
+                                        <Search className="size-4" />
+                                    )}
+                                    {t('Fetch')}
+                                </Button>
+                            </div>
                         </Field>
                         <Field label={t('Email')} error={form.errors.email}>
                             <Input type="email" value={form.data.email} onChange={set('email')} />
@@ -150,7 +185,7 @@ export default function Company({
                             <Field
                                 label={t('KSeF token')}
                                 error={form.errors.token}
-                                hint={hint}
+                                hint={tokenHint}
                                 className="sm:col-span-2"
                             >
                                 <Input

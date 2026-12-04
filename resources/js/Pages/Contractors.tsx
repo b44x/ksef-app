@@ -10,6 +10,7 @@ import { Alert, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
+import { useRegisterLookup } from '../lib/useRegisterLookup';
 
 interface Contractor {
     id: number;
@@ -33,28 +34,11 @@ export default function Contractors({ contractors }: { contractors: Contractor[]
     const [importing, setImporting] = useState(false);
     const [editing, setEditing] = useState<number | null>(null);
     const form = useForm(empty);
-    const [lookup, setLookup] = useState<{ busy: boolean; message: string | null; tone: 'success' | 'warning' }>({
-        busy: false,
-        message: null,
-        tone: 'success',
-    });
+    const { lookup, run: runLookup } = useRegisterLookup();
 
     /** Fills the form from the Ministry of Finance's register. Only what it returns; the rest stays as typed. */
-    const fetchFromRegister = async () => {
-        setLookup({ busy: true, message: null, tone: 'success' });
-        try {
-            const response = await fetch(`/contractors/lookup?nip=${encodeURIComponent(form.data.nip)}`, {
-                headers: { Accept: 'application/json' },
-            });
-            const body = await response.json();
-            if (!response.ok) {
-                setLookup({
-                    busy: false,
-                    message: body.message ?? t('The register could not be reached.'),
-                    tone: 'warning',
-                });
-                return;
-            }
+    const fetchFromRegister = () =>
+        runLookup(form.data.nip, (body) =>
             form.setData({
                 ...form.data,
                 name: body.name,
@@ -62,16 +46,8 @@ export default function Contractors({ contractors }: { contractors: Contractor[]
                 country: 'PL',
                 address_line1: body.address_line1,
                 address_line2: body.address_line2,
-            });
-            setLookup({
-                busy: false,
-                message: body.vat_status ? `${t('VAT status')}: ${body.vat_status}` : t('Found in the register.'),
-                tone: body.vat_status === 'Czynny' ? 'success' : 'warning',
-            });
-        } catch {
-            setLookup({ busy: false, message: t('The register could not be reached.'), tone: 'warning' });
-        }
-    };
+            }),
+        );
 
     const close = () => {
         setOpen(false);
