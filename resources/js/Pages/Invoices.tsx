@@ -98,7 +98,7 @@ export default function Invoices({ invoices, filters, counts, total }: Props) {
                                 className={`rounded-full border px-3 py-1 text-sm transition-colors ${filters.filter === f.key ? 'border-primary bg-primary-soft font-medium text-primary' : 'border-border text-muted hover:bg-surface-muted'}`}
                             >
                                 {f.label}
-                                <span className="ml-1.5 tabular-nums opacity-70">{counts[f.key]}</span>
+                                <span className="ml-1.5 tabular-nums font-normal">{counts[f.key]}</span>
                             </button>
                         ))}
                     </div>

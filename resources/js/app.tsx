@@ -7,6 +7,7 @@ import type { ComponentType } from 'react';
 const pages = import.meta.glob<{ default: ComponentType }>('./Pages/**/*.tsx', { eager: true });
 
 createInertiaApp({
+    title: (title) => (title ? `${title} · KSeF App` : 'KSeF App'),
     resolve: (name) => {
         const page = pages[`./Pages/${name}.tsx`];
         if (!page) {
