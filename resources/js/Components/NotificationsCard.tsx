@@ -11,6 +11,8 @@ export interface Notifications {
     offline: boolean;
     purchases: boolean;
     rejected: boolean;
+    auto_reminders: boolean;
+    reminder_after_days: number;
 }
 
 /** The daily e-mail summary: where it goes and what it may contain. The mail server is set up in the environment. */
@@ -22,6 +24,8 @@ export function NotificationsCard({ notifications }: { notifications: Notificati
         notify_offline: notifications.offline,
         notify_purchases: notifications.purchases,
         notify_rejected: notifications.rejected,
+        auto_reminders: notifications.auto_reminders,
+        reminder_after_days: String(notifications.reminder_after_days),
     });
 
     const topics = [
@@ -69,6 +73,36 @@ export function NotificationsCard({ notifications }: { notifications: Notificati
                             {label}
                         </label>
                     ))}
+                </fieldset>
+                <fieldset className="space-y-2 border-t border-border pt-4">
+                    <legend className="mb-1 text-sm font-medium">{t('Payment reminders')}</legend>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input
+                            type="checkbox"
+                            className="size-4 rounded border-border-strong accent-[var(--primary)]"
+                            checked={form.data.auto_reminders}
+                            onChange={(e) => form.setData('auto_reminders', e.target.checked)}
+                        />
+                        {t('E-mail the buyer of a late invoice automatically')}
+                    </label>
+                    {form.data.auto_reminders && (
+                        <Field
+                            label={t('Days after the due date')}
+                            hint={t(
+                                'Then once a week, at most three times. Only buyers with an e-mail address, with the invoice attached.',
+                            )}
+                            error={form.errors.reminder_after_days}
+                        >
+                            <Input
+                                type="number"
+                                min={1}
+                                max={60}
+                                className="max-w-32"
+                                value={form.data.reminder_after_days}
+                                onChange={(e) => form.setData('reminder_after_days', e.target.value)}
+                            />
+                        </Field>
+                    )}
                 </fieldset>
                 {errors.notify && <Alert tone="warning">{errors.notify}</Alert>}
                 <div className="flex justify-end gap-2">

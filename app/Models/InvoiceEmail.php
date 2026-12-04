@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
  * @property int $invoice_id
  * @property string $to
  * @property string $subject
+ * @property string $kind
  * @property Carbon $created_at
  */
 class InvoiceEmail extends Model

@@ -21,6 +21,8 @@ class NotificationSettingsController extends Controller
             'notify_offline' => ['required', 'boolean'],
             'notify_purchases' => ['required', 'boolean'],
             'notify_rejected' => ['required', 'boolean'],
+            'auto_reminders' => ['required', 'boolean'],
+            'reminder_after_days' => ['required', 'integer', 'between:1,60'],
         ]);
         $company->forceFill($data)->save();
 

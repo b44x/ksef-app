@@ -23,10 +23,12 @@ export interface EmailInfo {
 export function EmailDialog({
     invoiceId,
     email,
+    kind = 'invoice',
     open,
     onClose,
 }: {
     invoiceId: number;
+    kind?: 'invoice' | 'reminder';
     email: EmailInfo;
     open: boolean;
     onClose: () => void;
@@ -38,6 +40,7 @@ export function EmailDialog({
         subject: email.subject,
         message: email.message,
         lang: locale === 'pl' ? 'pl' : 'en',
+        kind,
     });
 
     return (

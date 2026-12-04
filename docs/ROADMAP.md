@@ -88,6 +88,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] "Remind about payment" on a late invoice: a ready e-mail with the amount, the due date and the account, PDF attached
 - [x] "Copy link to the PDF": a signed link (30 days) the buyer opens without an account
 - [x] Cost categories on purchase invoices (free text with suggestions), a filter on the list, "Costs by category" in the reports and a column in the accountant package
+- [x] Optional automatic payment reminders (off by default): N days after the due date, then weekly, at most three, only to buyers with an e-mail
 
 ## M7: Integrations
 - [x] Read-only REST API (`/api/v1`: invoices, PDF, contractors, products, purchases) with per-company bearer tokens (stored as hashes, shown once)

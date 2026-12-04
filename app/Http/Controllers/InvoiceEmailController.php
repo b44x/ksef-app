@@ -27,6 +27,7 @@ class InvoiceEmailController extends Controller
             'subject' => ['required', 'string', 'max:200'],
             'message' => ['required', 'string', 'max:5000'],
             'lang' => ['required', 'in:pl,en'],
+            'kind' => ['sometimes', 'in:invoice,reminder'],
         ]);
         $invoice->loadMissing('company');
 
@@ -39,7 +40,7 @@ class InvoiceEmailController extends Controller
             return back()->withErrors(['email' => __('The message could not be sent: :reason', ['reason' => $e->getMessage()])]);
         }
 
-        $record = new InvoiceEmail(['to' => $data['to'], 'subject' => $data['subject']]);
+        $record = new InvoiceEmail(['to' => $data['to'], 'subject' => $data['subject'], 'kind' => $data['kind'] ?? 'invoice']);
         $record->company_id = $invoice->company_id;
         $invoice->emails()->save($record);
 

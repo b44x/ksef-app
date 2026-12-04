@@ -578,6 +578,7 @@ export default function InvoiceShow({
                 <EmailDialog
                     key={emailing ?? 'closed'}
                     invoiceId={invoice.id}
+                    kind={emailing ?? 'invoice'}
                     email={
                         emailing === 'reminder'
                             ? { ...email, subject: email.reminder_subject, message: email.reminder_message }

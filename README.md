@@ -57,6 +57,7 @@ The totals next to the lines are computed by the SDK as you type, never in the b
 - **Invoice in other currencies** (EUR, USD, ...) with the NBP rate fetched for you and the VAT converted to PLN.
 - **E-mail** an invoice to the buyer as a PDF in one click.
 - **Repeat** invoices weekly, monthly, quarterly or yearly, as drafts or issued automatically.
+- **Payment reminders**: one click on a late invoice, or automatic (off unless you turn it on).
 - **Follow the money**: payments per invoice, paid / partly paid / overdue, receivables ageing.
 - **Report**: sales by month, VAT by rate, top customers, and the sales register as a CSV file for your accountant.
 - **Import** contractors and products from a CSV file (the format Excel saves).

@@ -110,7 +110,7 @@ class NotificationTest extends TestCase
 
         $this->post('/company/notifications/test')->assertSessionHasErrors('notify');
 
-        $this->put('/company/notifications', ['notify_email' => 'owner@example.test', 'notify_offline' => true, 'notify_purchases' => false, 'notify_rejected' => true])
+        $this->put('/company/notifications', ['notify_email' => 'owner@example.test', 'notify_offline' => true, 'notify_purchases' => false, 'notify_rejected' => true, 'auto_reminders' => false, 'reminder_after_days' => 3])
             ->assertSessionHasNoErrors();
         $company = $this->company->fresh();
         $this->assertSame('owner@example.test', $company->notify_email);
@@ -119,7 +119,7 @@ class NotificationTest extends TestCase
         $this->post('/company/notifications/test')->assertSessionHasNoErrors();
         Mail::assertSent(DigestMail::class, fn (DigestMail $m) => $m->digest === null);
 
-        $this->put('/company/notifications', ['notify_email' => 'not an address', 'notify_offline' => true, 'notify_purchases' => true, 'notify_rejected' => true])
+        $this->put('/company/notifications', ['notify_email' => 'not an address', 'notify_offline' => true, 'notify_purchases' => true, 'notify_rejected' => true, 'auto_reminders' => false, 'reminder_after_days' => 3])
             ->assertSessionHasErrors('notify_email');
     }
 

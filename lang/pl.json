@@ -771,5 +771,9 @@
     "e.g. Fuel, Rent, Software": "np. Paliwo, Czynsz, Oprogramowanie",
     "Costs by category": "Koszty wg kategorii",
     "Purchase invoices of the period, gross.": "Faktury zakupu z okresu, brutto.",
-    "No purchase invoices in this period.": "Brak faktur zakupu w tym okresie."
+    "No purchase invoices in this period.": "Brak faktur zakupu w tym okresie.",
+    "Payment reminders": "Przypomnienia o płatności",
+    "E-mail the buyer of a late invoice automatically": "Wysyłaj nabywcy automatycznie e-mail o zaległej fakturze",
+    "Days after the due date": "Dni po terminie płatności",
+    "Then once a week, at most three times. Only buyers with an e-mail address, with the invoice attached.": "Potem raz w tygodniu, najwyżej trzy razy. Tylko nabywcom z adresem e-mail, z fakturą w załączniku."
 }

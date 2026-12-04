@@ -41,6 +41,8 @@ use Illuminate\Support\Carbon;
  * @property bool $notify_purchases
  * @property bool $notify_rejected
  * @property Carbon|null $last_digest_at
+ * @property bool $auto_reminders
+ * @property int $reminder_after_days
  */
 #[Fillable(['name', 'nip', 'address_line1', 'address_line2', 'email', 'environment', 'auth_method', 'credentials'])]
 #[Hidden(['credentials', 'offline_certificate', 'smtp'])]
@@ -65,6 +67,7 @@ class Company extends Model
             'notify_purchases' => 'boolean',
             'notify_rejected' => 'boolean',
             'last_digest_at' => 'datetime',
+            'auto_reminders' => 'boolean',
         ];
     }
 

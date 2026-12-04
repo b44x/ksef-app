@@ -34,7 +34,7 @@ class CompanyController extends Controller
                 'has_secrets' => $company->credentials !== null,
             ],
             'offline' => $company === null ? null : ['has' => $company->offline_certificate !== null, 'expires_at' => $company->offline_certificate_expires_at?->toIso8601String(), 'usable' => $company->canIssueOffline()],
-            'notifications' => $company === null ? null : ['email' => $company->notify_email ?? '', 'offline' => $company->notify_offline, 'purchases' => $company->notify_purchases, 'rejected' => $company->notify_rejected],
+            'notifications' => $company === null ? null : ['email' => $company->notify_email ?? '', 'offline' => $company->notify_offline, 'purchases' => $company->notify_purchases, 'rejected' => $company->notify_rejected, 'auto_reminders' => $company->auto_reminders, 'reminder_after_days' => $company->reminder_after_days],
             'defaults' => $company === null ? null : [
                 'payment_days' => $company->default_payment_days === null ? '' : (string) $company->default_payment_days,
                 'payment_method' => $company->default_payment_method === null ? '' : (string) $company->default_payment_method,
