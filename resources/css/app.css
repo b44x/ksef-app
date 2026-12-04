@@ -16,7 +16,7 @@
     --border-strong: #cdd2da;
     --text: #0e1624;
     --muted: #5a6577;
-    --primary: #077a61;   /* 5.3:1 on white, 4.7:1 on the soft tint: readable text, not only decoration */
+    --primary: #077a61; /* 5.3:1 on white, 4.7:1 on the soft tint: readable text, not only decoration */
     --primary-hover: #066a54;
     --primary-soft: #e2f6f0;
     --hero-from: #10c49c;
