@@ -25,8 +25,8 @@ protocol the same way the SDK does: encryption, XAdES signing, schema validation
 | ![PDF](docs/screenshots/29-invoice-pdf.png) | ![Templates](docs/screenshots/30-invoice-templates.png) |
 | **Dashboard: sales, receivables, overdue** | **Reports: VAT by rate, customers, ageing** |
 | ![Dashboard](docs/screenshots/31-dashboard.png) | ![Reports](docs/screenshots/32-reports.png) |
-| **Invoices with payment state, filters and search** | |
-| ![Invoices](docs/screenshots/33-invoice-list.png) | |
+| **Invoices with payment state, filters and search** | **API tokens and webhooks** |
+| ![Invoices](docs/screenshots/33-invoice-list.png) | ![Integrations](docs/screenshots/34-integrations.png) |
 
 The totals next to the lines are computed by the SDK as you type, never in the browser.
 
