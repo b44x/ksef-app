@@ -76,7 +76,7 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
                 className="mb-6"
             >
                 <form
-                    className="mb-4 flex gap-2"
+                    className="mb-4 flex flex-wrap items-center gap-2"
                     onSubmit={(e) => {
                         e.preventDefault();
                         tokenForm.post('/integrations/tokens', {
@@ -86,6 +86,7 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
                     }}
                 >
                     <Input
+                        className="min-w-0 basis-full sm:flex-1 sm:basis-0"
                         placeholder={t('What it is for, e.g. Accounting program')}
                         value={tokenForm.data.name}
                         onChange={(e) => tokenForm.setData('name', e.target.value)}

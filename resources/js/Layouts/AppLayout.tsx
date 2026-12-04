@@ -129,7 +129,7 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
                                 aria-label={t('Company')}
                                 value={company.id}
                                 onChange={(e) => router.post('/company/switch', { company_id: Number(e.target.value) })}
-                                className="h-9 max-w-[16rem] truncate rounded-lg border border-white/30 bg-white/10 px-2 text-sm font-medium text-white [&>option]:text-black"
+                                className="h-9 min-w-0 flex-1 truncate rounded-lg sm:max-w-[16rem] sm:flex-none border border-white/30 bg-white/10 px-2 text-sm font-medium text-white [&>option]:text-black"
                             >
                                 {companies.map((c) => (
                                     <option key={c.id} value={c.id}>
