@@ -5,6 +5,7 @@ import { Button, ButtonLink } from '../Components/Button';
 import { Dialog } from '../Components/Dialog';
 import { Field, Input } from '../Components/Form';
 import { Badge, Card, EmptyState, PageHeader } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 
@@ -48,6 +49,7 @@ export function LayoutThumb({ layout, accent }: { layout: string; accent: string
 
 export default function Templates({ templates }: { templates: Template[]; builtin: unknown }) {
     const t = useT();
+    const confirm = useConfirm();
     const [creating, setCreating] = useState<number | null | false>(false);
     const form = useForm({ name: '', copy: '' as number | '' });
     const names: Record<string, string> = { classic: t('Classic'), modern: t('Modern'), minimal: t('Minimal') };
@@ -129,11 +131,12 @@ export default function Templates({ templates }: { templates: Template[]; builti
                                     variant="ghost"
                                     size="sm"
                                     onClick={() =>
-                                        window.confirm(
+                                        confirm(
                                             t(
                                                 'Delete this template? Invoices that use it will be printed with the default one.',
                                             ),
-                                        ) && router.delete(`/templates/${tpl.id}`)
+                                            () => router.delete(`/templates/${tpl.id}`),
+                                        )
                                     }
                                 >
                                     <Trash2 className="size-3.5" />

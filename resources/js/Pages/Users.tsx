@@ -5,6 +5,7 @@ import { Button } from '../Components/Button';
 import { Dialog } from '../Components/Dialog';
 import { Field, Input, Select } from '../Components/Form';
 import { Alert, Badge, Card, PageHeader, Table } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import type { SharedProps } from '../types';
@@ -18,6 +19,7 @@ interface User {
 
 export default function Users({ users, me }: { users: User[]; me: number }) {
     const t = useT();
+    const confirm = useConfirm();
     const { errors } = usePage<SharedProps>().props as SharedProps & { errors: Record<string, string> };
     const [adding, setAdding] = useState(false);
     const [resetting, setResetting] = useState<User | null>(null);
@@ -76,8 +78,9 @@ export default function Users({ users, me }: { users: User[]; me: number }) {
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() =>
-                                                    window.confirm(t('Delete :name?', { name: u.name })) &&
-                                                    router.delete(`/users/${u.id}`, { preserveScroll: true })
+                                                    confirm(t('Delete :name?', { name: u.name }), () =>
+                                                        router.delete(`/users/${u.id}`, { preserveScroll: true }),
+                                                    )
                                                 }
                                             >
                                                 <Trash2 className="size-4" />

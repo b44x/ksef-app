@@ -6,6 +6,7 @@ import { type OfflineOptions, OfflineIssueDialog } from '../Components/OfflineIs
 import { Field, Input, Select, Textarea } from '../Components/Form';
 import { Alert, Badge, Card, PageHeader } from '../Components/Ui';
 import { useTotals } from '../hooks/useTotals';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
@@ -119,6 +120,7 @@ export default function InvoiceForm({
     offline,
 }: Props) {
     const t = useT();
+    const confirm = useConfirm();
     const money = useMoney();
     const form = useForm({
         kind: documentKind,
@@ -223,7 +225,7 @@ export default function InvoiceForm({
         else form.post('/invoices');
     };
     const remove = () => {
-        if (invoice && window.confirm(t('Delete this draft?'))) router.delete(`/invoices/${invoice.id}`);
+        if (invoice) confirm(t('Delete this draft?'), () => router.delete(`/invoices/${invoice.id}`));
     };
     const field =
         (name: 'issue_date' | 'sale_date' | 'due_date' | 'bank_account') => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -231,8 +233,12 @@ export default function InvoiceForm({
     // Issuing works on what is saved: only offered when the form matches the saved draft and nothing is in the way.
     const canIssue = invoice !== null && !form.isDirty && invoice.problems.length === 0;
     const issue = () => {
-        if (invoice && window.confirm(t('Issue this invoice? It gets its number and can no longer be changed.'))) {
-            router.post(`/invoices/${invoice.id}/issue`);
+        if (invoice) {
+            confirm(
+                t('Issue this invoice? It gets its number and can no longer be changed.'),
+                () => router.post(`/invoices/${invoice.id}/issue`),
+                { confirmLabel: t('Issue invoice'), tone: 'primary' },
+            );
         }
     };
     const [offlineOpen, setOfflineOpen] = useState(false);

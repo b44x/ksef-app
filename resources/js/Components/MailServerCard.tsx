@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { useConfirm } from './Confirm';
 import { useT } from '../i18n';
 import { Button } from './Button';
 import { Field, Input, Select } from './Form';
@@ -17,6 +18,7 @@ export interface MailServer {
 /** The mail server for invoices and summaries. Without one the server's own settings (MAIL_*) are used. */
 export function MailServerCard({ server, companyEmail }: { server: MailServer | null; companyEmail: string }) {
     const t = useT();
+    const confirm = useConfirm();
     const form = useForm({
         host: server?.host ?? '',
         port: String(server?.port ?? 587),
@@ -112,8 +114,9 @@ export function MailServerCard({ server, companyEmail }: { server: MailServer | 
                         <Button
                             variant="ghost"
                             onClick={() =>
-                                window.confirm(t('Remove the mail server?')) &&
-                                router.put('/company/mail-server', { remove: true }, { preserveScroll: true })
+                                confirm(t('Remove the mail server?'), () =>
+                                    router.put('/company/mail-server', { remove: true }, { preserveScroll: true }),
+                                )
                             }
                         >
                             {t('Remove')}

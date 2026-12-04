@@ -5,6 +5,7 @@ import { Button } from '../Components/Button';
 import { Dialog } from '../Components/Dialog';
 import { Field, Input } from '../Components/Form';
 import { Alert, Badge, Card, PageHeader, Table } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import type { SharedProps } from '../types';
@@ -34,6 +35,7 @@ interface Props {
 
 export default function Integrations({ tokens, newToken, webhooks, events, apiBase }: Props) {
     const t = useT();
+    const confirm = useConfirm();
     const { errors } = usePage<SharedProps>().props as SharedProps & { errors: Record<string, string> };
     const [adding, setAdding] = useState(false);
     const tokenForm = useForm({ name: '', can_write: false });
@@ -128,10 +130,13 @@ export default function Integrations({ tokens, newToken, webhooks, events, apiBa
                                             variant="ghost"
                                             size="sm"
                                             onClick={() =>
-                                                window.confirm(
+                                                confirm(
                                                     t('Revoke this token? Programs that use it stop working.'),
-                                                ) &&
-                                                router.delete(`/integrations/tokens/${k.id}`, { preserveScroll: true })
+                                                    () =>
+                                                        router.delete(`/integrations/tokens/${k.id}`, {
+                                                            preserveScroll: true,
+                                                        }),
+                                                )
                                             }
                                         >
                                             <Trash2 className="size-4" />
@@ -206,10 +211,11 @@ POST /invoices (a draft; needs a token that may create drafts)`}
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() =>
-                                                    window.confirm(t('Delete this webhook?')) &&
-                                                    router.delete(`/integrations/webhooks/${w.id}`, {
-                                                        preserveScroll: true,
-                                                    })
+                                                    confirm(t('Delete this webhook?'), () =>
+                                                        router.delete(`/integrations/webhooks/${w.id}`, {
+                                                            preserveScroll: true,
+                                                        }),
+                                                    )
                                                 }
                                             >
                                                 <Trash2 className="size-4" />

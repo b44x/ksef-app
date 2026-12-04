@@ -780,5 +780,6 @@
     "Made in the KSeF portal (Tokens). Needs the permissions to issue and to read invoices.": "Tworzony w portalu KSeF (Tokeny). Potrzebuje uprawnień do wystawiania i odczytu faktur.",
     "VAT invoices": "Faktury VAT",
     "Add the buyer first: the invoice needs a contractor.": "Najpierw dodaj nabywcę: faktura wymaga kontrahenta.",
-    "Add a numbering series first.": "Najpierw dodaj serię numeracji."
+    "Add a numbering series first.": "Najpierw dodaj serię numeracji.",
+    "Are you sure?": "Na pewno?"
 }

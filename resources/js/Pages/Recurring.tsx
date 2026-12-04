@@ -5,6 +5,7 @@ import { Button } from '../Components/Button';
 import { Dialog } from '../Components/Dialog';
 import { Field, Input, Select } from '../Components/Form';
 import { Alert, Badge, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 
@@ -31,6 +32,7 @@ export default function Recurring({
     frequencies: { value: string; label: string }[];
 }) {
     const t = useT();
+    const confirm = useConfirm();
     const [editing, setEditing] = useState<Schedule | null>(null);
     const form = useForm({
         name: '',
@@ -144,11 +146,15 @@ export default function Recurring({
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() =>
-                                                    window.confirm(
+                                                    confirm(
                                                         t(
                                                             'Stop repeating this invoice? The invoices already made stay.',
                                                         ),
-                                                    ) && router.delete(`/recurring/${s.id}`, { preserveScroll: true })
+                                                        () =>
+                                                            router.delete(`/recurring/${s.id}`, {
+                                                                preserveScroll: true,
+                                                            }),
+                                                    )
                                                 }
                                             >
                                                 <Trash2 className="size-4" />

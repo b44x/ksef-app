@@ -89,6 +89,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] "Copy link to the PDF": a signed link (30 days) the buyer opens without an account
 - [x] Cost categories on purchase invoices (free text with suggestions), a filter on the list, "Costs by category" in the reports and a column in the accountant package
 - [x] Optional automatic payment reminders (off by default): N days after the due date, then weekly, at most three, only to buyers with an e-mail
+- [x] A confirmation dialog of the app's own replaces the browser's confirm() everywhere
 - [x] Company page: "Fetch" fills the seller's name and address from the MF register; a hint on where the KSeF token comes from (shared lookup hook with contractors)
 - [x] The first "New invoice" creates a default numbering series (FV/001/2026), so the first invoice needs no setup; clearer message when the buyer is missing
 

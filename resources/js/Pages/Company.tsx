@@ -7,6 +7,7 @@ import { type MailServer, MailServerCard } from '../Components/MailServerCard';
 import { type Defaults, DefaultsCard } from '../Components/DefaultsCard';
 import { type Notifications, NotificationsCard } from '../Components/NotificationsCard';
 import { Alert, Card, PageHeader } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useRegisterLookup } from '../lib/useRegisterLookup';
@@ -50,6 +51,7 @@ export default function Company({
     methods,
 }: Props) {
     const t = useT();
+    const confirm = useConfirm();
     const {
         report,
         locale,
@@ -259,11 +261,12 @@ export default function Company({
                                 variant="ghost"
                                 size="sm"
                                 onClick={() =>
-                                    window.confirm(
+                                    confirm(
                                         t(
                                             'Remove the Offline certificate? Its key cannot be recovered; you would request a new one.',
                                         ),
-                                    ) && router.delete('/company/offline-certificate')
+                                        () => router.delete('/company/offline-certificate'),
+                                    )
                                 }
                             >
                                 {t('Remove')}

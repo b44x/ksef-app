@@ -6,6 +6,7 @@ import { Dialog } from '../Components/Dialog';
 import { Field, Input, Select } from '../Components/Form';
 import { RowActions } from '../Components/RowActions';
 import { Badge, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 
@@ -27,6 +28,7 @@ const empty = { name: '', format: 'FV/{NNN}/{YYYY}', reset: 'yearly', is_default
 
 export default function NumberingSeries({ series, resets }: { series: Series[]; resets: Option[] }) {
     const t = useT();
+    const confirm = useConfirm();
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<number | null>(null);
     const form = useForm(empty);
@@ -53,9 +55,7 @@ export default function NumberingSeries({ series, resets }: { series: Series[]; 
         else form.put(`/series/${editing}`, options);
     };
     const remove = (s: Series) => {
-        if (window.confirm(t('Delete :name?', { name: s.name }))) {
-            router.delete(`/series/${s.id}`, { preserveScroll: true });
-        }
+        confirm(t('Delete :name?', { name: s.name }), () => router.delete(`/series/${s.id}`, { preserveScroll: true }));
     };
 
     return (

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button, ButtonLink } from '../Components/Button';
 import { Field, Textarea } from '../Components/Form';
 import { Alert, Badge, Card, PageHeader } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import type { SharedProps } from '../types';
@@ -31,6 +32,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 export default function KsefSignIn({ manual, environment, signedInUntil, pendingUntil }: Props) {
     const t = useT();
+    const confirm = useConfirm();
     const { locale, errors } = usePage<SharedProps>().props as SharedProps & { errors: Record<string, string> };
     const [pasting, setPasting] = useState(false);
     const form = useForm<{ signed: File | null; signed_text: string }>({ signed: null, signed_text: '' });
@@ -76,7 +78,7 @@ export default function KsefSignIn({ manual, environment, signedInUntil, pending
                         </div>
                         <Button
                             variant="secondary"
-                            onClick={() => window.confirm(t('Sign out of KSeF?')) && router.delete('/company/signin')}
+                            onClick={() => confirm(t('Sign out of KSeF?'), () => router.delete('/company/signin'))}
                         >
                             <LogOut className="size-4" />
                             {t('Sign out')}

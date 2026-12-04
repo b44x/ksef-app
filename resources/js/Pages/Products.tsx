@@ -7,6 +7,7 @@ import { ImportDialog } from '../Components/ImportDialog';
 import { Field, Input, Select } from '../Components/Form';
 import { RowActions } from '../Components/RowActions';
 import { Badge, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
@@ -32,6 +33,7 @@ export default function Products({
     gtuCodes: string[];
 }) {
     const t = useT();
+    const confirm = useConfirm();
     const money = useMoney();
     const [open, setOpen] = useState(false);
     const [importing, setImporting] = useState(false);
@@ -60,9 +62,9 @@ export default function Products({
         else form.put(`/products/${editing}`, options);
     };
     const remove = (p: Product) => {
-        if (window.confirm(t('Delete :name?', { name: p.name }))) {
-            router.delete(`/products/${p.id}`, { preserveScroll: true });
-        }
+        confirm(t('Delete :name?', { name: p.name }), () =>
+            router.delete(`/products/${p.id}`, { preserveScroll: true }),
+        );
     };
     const set = (name: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
         form.setData(name, e.target.value);

@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { BadgeCheck, Trash2 } from 'lucide-react';
+import { useConfirm } from './Confirm';
 import { useT } from '../i18n';
 import { useMoney } from '../lib/format';
 import { Button } from './Button';
@@ -30,6 +31,7 @@ export function PaymentsCard({
     today: string;
 }) {
     const t = useT();
+    const confirm = useConfirm();
     const money = useMoney();
     const form = useForm({ amount: '', paid_on: today, note: '' });
     const settled = payment.status === 'paid';
@@ -77,8 +79,9 @@ export function PaymentsCard({
                                             className="rounded p-1 text-muted hover:bg-danger-soft hover:text-danger"
                                             aria-label={t('Delete')}
                                             onClick={() =>
-                                                window.confirm(t('Delete this payment?')) &&
-                                                router.delete(`/payments/${p.id}`, { preserveScroll: true })
+                                                confirm(t('Delete this payment?'), () =>
+                                                    router.delete(`/payments/${p.id}`, { preserveScroll: true }),
+                                                )
                                             }
                                         >
                                             <Trash2 className="size-4" />

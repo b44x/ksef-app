@@ -7,6 +7,7 @@ import { ImportDialog } from '../Components/ImportDialog';
 import { Field, Input } from '../Components/Form';
 import { RowActions } from '../Components/RowActions';
 import { Alert, Card, EmptyState, PageHeader, Table } from '../Components/Ui';
+import { useConfirm } from '../Components/Confirm';
 import { useT } from '../i18n';
 import AppLayout from '../Layouts/AppLayout';
 import { useMoney } from '../lib/format';
@@ -29,6 +30,7 @@ const empty = { name: '', nip: '', country: 'PL', address_line1: '', address_lin
 
 export default function Contractors({ contractors }: { contractors: Contractor[] }) {
     const t = useT();
+    const confirm = useConfirm();
     const money = useMoney();
     const [open, setOpen] = useState(false);
     const [importing, setImporting] = useState(false);
@@ -78,9 +80,9 @@ export default function Contractors({ contractors }: { contractors: Contractor[]
         else form.put(`/contractors/${editing}`, options);
     };
     const remove = (c: Contractor) => {
-        if (window.confirm(t('Delete :name?', { name: c.name }))) {
-            router.delete(`/contractors/${c.id}`, { preserveScroll: true });
-        }
+        confirm(t('Delete :name?', { name: c.name }), () =>
+            router.delete(`/contractors/${c.id}`, { preserveScroll: true }),
+        );
     };
     const set = (name: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement>) =>
         form.setData(name, e.target.value);
