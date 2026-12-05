@@ -32,10 +32,10 @@ The totals next to the lines are computed by the SDK as you type, never in the b
 
 ### The real flow, start to finish
 
-![From first launch to an issued invoice](docs/media/flow.gif)
+[![From first launch to an issued invoice: click for the MP4](docs/media/flow.gif)](docs/media/flow.mp4)
 
 Add a buyer (the register fills in the details from the NIP), write the invoice, confirm, issue, mark it paid, check the
-reports. [Same recording as MP4](docs/media/flow.mp4).
+reports. Click the animation for the sharper **[MP4 version](docs/media/flow.mp4)**.
 
 | | |
 |---|---|
