@@ -178,21 +178,27 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
                         : t('Sign in to KSeF')}
                 </Link>
             )}
-            <select
-                aria-label={t('Language')}
-                value={locale}
-                onChange={(e) => router.post('/locale', { locale: e.target.value })}
-                className="h-9 rounded-lg border border-white/30 bg-white/10 px-2 text-sm text-white [&>option]:text-black"
-            >
-                {Object.entries(locales).map(([code, name]) => (
-                    <option key={code} value={code}>
-                        {name}
-                    </option>
-                ))}
-            </select>
             <div className="hidden text-right text-sm leading-tight sm:block">
                 <div className="font-medium">{auth.user?.name}</div>
                 <div className="text-xs text-white/70">{auth.user?.email}</div>
+            </div>
+            <div
+                role="group"
+                aria-label={t('Language')}
+                className="flex rounded-lg bg-white/15 p-0.5 text-xs font-semibold"
+            >
+                {Object.keys(locales).map((code) => (
+                    <button
+                        key={code}
+                        type="button"
+                        aria-pressed={code === locale}
+                        title={locales[code]}
+                        onClick={() => code !== locale && router.post('/locale', { locale: code })}
+                        className={`rounded-md px-2 py-1 uppercase transition-colors ${code === locale ? 'bg-white text-primary' : 'text-white/80 hover:bg-white/15'}`}
+                    >
+                        {code}
+                    </button>
+                ))}
             </div>
             <button
                 onClick={() => router.post('/logout')}
