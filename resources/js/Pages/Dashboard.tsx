@@ -48,15 +48,15 @@ function Stat({
     return (
         <a
             href={href}
-            className="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-card transition-colors hover:border-border-strong"
+            className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 shadow-card transition-colors hover:border-border-strong"
         >
             <div
-                className={`flex size-11 items-center justify-center rounded-lg ${tone === 'danger' ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary'}`}
+                className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${tone === 'danger' ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary'}`}
             >
                 {icon}
             </div>
-            <div>
-                <div className="whitespace-nowrap text-xl font-semibold tabular-nums">{value}</div>
+            <div className="min-w-0">
+                <div className="whitespace-nowrap text-lg font-semibold tabular-nums">{value}</div>
                 <div className="text-sm text-muted">{label}</div>
             </div>
         </a>
@@ -151,7 +151,7 @@ export default function Dashboard({ setup, kpi, stats, offline, recent, details 
                 </div>
             )}
 
-            <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1800px]:grid-cols-5">
                 <Stat
                     icon={<TrendingUp className="size-5" />}
                     label={t('Net sales this month')}
