@@ -16,9 +16,9 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] Invoice draft: lines, VAT rates, live totals from the SDK, checks in words before sending
 - [x] Issue: the number from the series, the FA(3) built and schema-validated by the SDK, both frozen; XML download
 - [x] Corrections (KOR) of accepted invoices, before and after lines, several in a row (a EUR invoice and its correction accepted by KSeF TEST)
-- [ ] Advance and settlement invoices
+- [x] Advance and settlement invoices
 - [x] Send in the background (queue), follow the status, keep the UPO and the KSeF number; safe to send again after a lost connection
-- [ ] Invoice view with the QR code; download the XML
+- [x] Invoice view with the QR code; download the XML
 
 ## M3: Receive invoices
 - [x] Synchronisation of purchase invoices: the first one from a date you choose, then every 15 minutes, incremental
@@ -27,7 +27,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 ## M4: Stay safe
 - [x] Availability banner (production only: the TEST availability service shows made-up failures)
 - [x] Offline invoices: the Offline certificate, QR codes I and II, the delivery deadline, a reminder on the dashboard, delivery with one click
-- [ ] Error handling in the UI: rejected invoices explained, retries without duplicates
+- [x] Error handling in the UI: rejected invoices explained, retries without duplicates
 - [x] Audit log (issuing, sending, KSeF verdicts, payments, deletions, e-mails, settings, backups); backup download
 
 ## M5: PDF and polish
