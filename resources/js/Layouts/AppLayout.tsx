@@ -225,6 +225,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="min-h-screen">
+            <a
+                href="#main"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary focus:shadow-lg"
+            >
+                {t('Skip to content')}
+            </a>
             <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-surface lg:flex">
                 <Brand />
                 <Nav />
@@ -250,7 +256,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <div className="lg:pl-60">
                 <TopBar onMenu={() => setOpen(true)} onSearch={() => setSearching(true)} />
                 <AvailabilityBanner />
-                <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">{children}</main>
+                <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none sm:px-8">
+                    {children}
+                </main>
                 <Footer className="border-t border-border px-4 py-6 sm:px-8" />
             </div>
             <Toast />
