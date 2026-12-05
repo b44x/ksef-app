@@ -30,6 +30,22 @@ protocol the same way the SDK does: encryption, XAdES signing, schema validation
 
 The totals next to the lines are computed by the SDK as you type, never in the browser.
 
+### The real flow, start to finish
+
+![From first launch to an issued invoice](docs/media/flow.gif)
+
+Add a buyer (the register fills in the details from the NIP), write the invoice, confirm, issue, mark it paid, check the
+reports. [Same recording as MP4](docs/media/flow.mp4).
+
+| | |
+|---|---|
+| **Buyer details from the register** | **A draft with totals from the SDK** |
+| ![Buyer lookup](docs/screenshots/35-contractor-lookup.png) | ![Draft](docs/screenshots/36-invoice-draft.png) |
+| **Issuing asks first** | **The issued invoice** |
+| ![Confirm](docs/screenshots/37-confirm-dialog.png) | ![Issued](docs/screenshots/38-invoice-issued.png) |
+| **Reports, with costs** | **Dashboard afterwards** |
+| ![Reports](docs/screenshots/39-reports.png) | ![Dashboard](docs/screenshots/40-dashboard.png) |
+
 ## What it will do
 
 - **Connect** a company to KSeF with a token, a certificate or a signature made outside the app (trusted profile: the
