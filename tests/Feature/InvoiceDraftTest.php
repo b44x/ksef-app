@@ -57,6 +57,26 @@ class InvoiceDraftTest extends TestCase
         ];
     }
 
+    public function test_a_line_remembers_its_catalogue_product_but_never_a_foreign_one(): void
+    {
+        $mine = $this->company->products()->create(['name' => 'Consulting', 'unit' => 'godz.', 'net_price' => '150.00', 'vat_rate' => '23']);
+        $other = Company::create(['name' => 'Other', 'nip' => '7762811692', 'address_line1' => 'x', 'environment' => 'test', 'auth_method' => 'manual']);
+        $theirs = $other->products()->create(['name' => 'Secret', 'unit' => 'szt.', 'net_price' => '1.00', 'vat_rate' => '23']);
+
+        $form = $this->form();
+        $form['lines'][0]['product_id'] = $mine->id;
+        $form['lines'][1]['product_id'] = $theirs->id;
+        $this->post('/invoices', $form);
+
+        $lines = Invoice::firstOrFail()->lines;
+        $this->assertSame($mine->id, $lines[0]->product_id);
+        $this->assertNull($lines[1]->product_id, 'Another company\'s product is not linked.');
+
+        $this->post('/invoices/'.Invoice::firstOrFail()->id.'/duplicate');
+        $copy = Invoice::query()->latest('id')->firstOrFail();
+        $this->assertSame($mine->id, $copy->lines[0]->product_id, 'A duplicate keeps the link.');
+    }
+
     public function test_a_draft_is_saved_with_its_lines_and_taken_back_for_editing(): void
     {
         $response = $this->post('/invoices', $this->form());

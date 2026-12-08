@@ -52,4 +52,5 @@ export interface InvoiceLineForm {
     unit_net_price: string;
     vat_rate: string;
     gtu?: string;
+    product_id?: number | null;
 }

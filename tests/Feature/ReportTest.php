@@ -64,6 +64,23 @@ class ReportTest extends TestCase
         $invoice->payments()->save($payment);
     }
 
+    public function test_top_products_sum_the_net_of_catalogue_lines_only(): void
+    {
+        $product = $this->company->products()->create(['name' => 'Konsultacje', 'unit' => 'godz.', 'net_price' => '100.00', 'vat_rate' => '23']);
+        $contractor = $this->company->contractors()->create(['name' => 'Acme', 'nip' => '7762811692', 'country' => 'PL', 'address_line1' => 'y']);
+        $series = $this->company->numberingSeries()->create(['name' => 'S', 'format' => 'FV/{NNN}', 'reset' => 'never', 'is_default' => true]);
+        foreach (['2026-11-03' => '3', '2026-11-10' => '1.5'] as $date => $qty) {
+            $invoice = $this->company->invoices()->create(['contractor_id' => $contractor->id, 'numbering_series_id' => $series->id, 'issue_date' => $date]);
+            $invoice->lines()->create(['position' => 1, 'name' => 'Konsultacje', 'unit' => 'godz.', 'quantity' => $qty, 'unit_net_price' => '100.00', 'vat_rate' => '23', 'product_id' => $product->id]);
+            $invoice->lines()->create(['position' => 2, 'name' => 'Ręcznie', 'unit' => 'szt.', 'quantity' => '1', 'unit_net_price' => '999.00', 'vat_rate' => '23']);
+            app(IssueInvoice::class)($invoice);
+        }
+
+        $rows = (new SalesReport($this->company))->topProducts(CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30'));
+
+        $this->assertSame([['name' => 'Konsultacje', 'currency' => 'PLN', 'count' => 2, 'net' => '450.00']], $rows);
+    }
+
     public function test_totals_by_rate_and_customers_count_only_real_sales(): void
     {
         $this->sale('2026-11-03', 'Acme', '1000.00');

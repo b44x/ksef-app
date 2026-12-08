@@ -28,6 +28,7 @@ use App\Lookup\LookupFailed;
 use App\Lookup\NbpRates;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\InvoiceLine;
 use App\Pdf\InvoicePdf;
 use App\Pdf\InvoiceView;
 use B4x\Ksef\Invoice\Gtu;
@@ -376,7 +377,7 @@ class InvoiceController extends Controller
             $copy->company()->associate($invoice->company);
             $copy->save();
             foreach ($invoice->lines as $line) {
-                $copy->lines()->create($line->only(['position', 'name', 'unit', 'quantity', 'unit_net_price', 'vat_rate', 'gtu']));
+                $copy->lines()->create($line->only(InvoiceLine::COPIED));
             }
 
             return $copy;
@@ -431,7 +432,7 @@ class InvoiceController extends Controller
             $draft->converted_from_id = $invoice->id;
             $draft->save();
             foreach ($invoice->lines as $line) {
-                $draft->lines()->create($line->only(['position', 'name', 'unit', 'quantity', 'unit_net_price', 'vat_rate', 'gtu']));
+                $draft->lines()->create($line->only(InvoiceLine::COPIED));
             }
 
             return $draft;
@@ -465,7 +466,7 @@ class InvoiceController extends Controller
             $draft->save();
             $draft->advances()->attach($invoice->id);
             foreach ($invoice->lines as $line) {
-                $draft->lines()->create($line->only(['position', 'name', 'unit', 'quantity', 'unit_net_price', 'vat_rate', 'gtu']));
+                $draft->lines()->create($line->only(InvoiceLine::COPIED));
             }
 
             return $draft;
@@ -503,7 +504,7 @@ class InvoiceController extends Controller
                 $draft->exchange_rate_date = $invoice->exchange_rate_date;
                 $draft->save();
                 foreach ($invoice->currentLines() as $line) {
-                    $draft->lines()->create($line->only(['position', 'name', 'unit', 'quantity', 'unit_net_price', 'vat_rate', 'gtu']));
+                    $draft->lines()->create($line->only(InvoiceLine::COPIED));
                 }
 
                 return $draft;
@@ -682,6 +683,7 @@ class InvoiceController extends Controller
                     'unit_net_price' => SdkInvoiceFactory::trim($l->unit_net_price),
                     'vat_rate' => $l->vat_rate,
                     'gtu' => $l->gtu ?? '',
+                    'product_id' => $l->product_id,
                 ]),
                 'correction' => $invoice->isCorrection() ? [
                     'of_id' => $invoice->corrected->id,
@@ -738,7 +740,9 @@ class InvoiceController extends Controller
     private function saveLines(Invoice $invoice, array $lines): void
     {
         foreach ($lines as $position => $line) {
-            $invoice->lines()->create([...$line, 'position' => $position + 1, 'unit' => $line['unit'] ?? null]);
+            // A product id is kept only when it is one of this company's products.
+            $product = isset($line['product_id']) ? $invoice->company->products()->whereKey($line['product_id'])->value('id') : null;
+            $invoice->lines()->create([...$line, 'position' => $position + 1, 'unit' => $line['unit'] ?? null, 'product_id' => $product]);
         }
     }
 

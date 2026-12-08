@@ -67,6 +67,7 @@ class InvoiceRequest extends FormRequest
             $prefix.'unit_net_price' => ['required', 'numeric', 'min:0', 'max:999999999999', 'decimal:0,8'],
             $prefix.'vat_rate' => ['required', Rule::enum(VatRate::class)],
             $prefix.'gtu' => ['nullable', Rule::enum(Gtu::class)],
+            $prefix.'product_id' => ['nullable', 'integer'],
         ];
     }
 

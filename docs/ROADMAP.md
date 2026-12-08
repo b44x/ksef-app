@@ -92,6 +92,7 @@ Milestones are small enough to ship one by one. Each ends with something that wo
 - [x] A confirmation dialog of the app's own replaces the browser's confirm() everywhere
 - [x] Company page: "Fetch" fills the seller's name and address from the MF register; a hint on where the KSeF token comes from (shared lookup hook with contractors)
 - [x] The first "New invoice" creates a default numbering series (FV/001/2026), so the first invoice needs no setup; clearer message when the buyer is missing
+- [x] An invoice line remembers the catalogue product it came from (kept in copies, corrections and duplicates; a foreign product is never linked); "Top products" in the reports, with the net as the SDK rounds it
 
 ## M7: Integrations
 - [x] Read-only REST API (`/api/v1`: invoices, PDF, contractors, products, purchases) with per-company bearer tokens (stored as hashes, shown once)

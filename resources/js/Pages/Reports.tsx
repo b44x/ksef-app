@@ -13,6 +13,7 @@ interface Props {
     period: { key: string; from: string; to: string };
     totals: { currency: string; count: number; net: string; vat: string; gross: string; vat_pln: string | null }[];
     byRate: { currency: string; rate: string; net: string; vat: string | null }[];
+    products: { name: string; currency: string; count: number; net: string }[];
     customers: { name: string; nip: string | null; currency: string; count: number; gross: string }[];
     monthly: MonthPoint[];
     costs: { category: string | null; currency: string; count: number; gross: string }[];
@@ -26,7 +27,7 @@ interface Props {
     }[];
 }
 
-export default function Reports({ period, totals, byRate, customers, monthly, receivables, costs }: Props) {
+export default function Reports({ period, totals, byRate, customers, products, monthly, receivables, costs }: Props) {
     const t = useT();
     const money = useMoney();
     const [from, setFrom] = useState(period.from);
@@ -200,6 +201,31 @@ export default function Reports({ period, totals, byRate, customers, monthly, re
                                         <td className="font-sans">{c.name}</td>
                                         <td className="text-right">{c.count}</td>
                                         <td className="text-right">{money(c.gross, c.currency)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </Table>
+                    )}
+                </Card>
+
+                <Card title={t('Top products')} description={t('Net sales of products picked from the catalogue.')}>
+                    {products.length === 0 ? (
+                        <p className="text-sm text-muted">{t('No sales in this period.')}</p>
+                    ) : (
+                        <Table>
+                            <thead>
+                                <tr>
+                                    <th>{t('Product')}</th>
+                                    <th className="text-right">{t('Lines')}</th>
+                                    <th className="text-right">{t('Net')}</th>
+                                </tr>
+                            </thead>
+                            <tbody className="tabular-nums">
+                                {products.map((p) => (
+                                    <tr key={p.name + p.currency}>
+                                        <td className="font-sans">{p.name}</td>
+                                        <td className="text-right">{p.count}</td>
+                                        <td className="text-right">{money(p.net, p.currency)}</td>
                                     </tr>
                                 ))}
                             </tbody>

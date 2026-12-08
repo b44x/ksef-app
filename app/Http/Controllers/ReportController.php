@@ -33,6 +33,7 @@ class ReportController extends Controller
             'totals' => $report->totals($period->from, $period->to),
             'byRate' => $report->byRate($period->from, $period->to),
             'customers' => $report->topCustomers($period->from, $period->to),
+            'products' => $report->topProducts($period->from, $period->to),
             'monthly' => $report->monthly($period->to->isFuture() ? CarbonImmutable::today() : $period->to),
             'receivables' => $report->receivables(),
             'costs' => (new CostReport($company))->byCategory($period->from, $period->to),

@@ -3,8 +3,10 @@
 namespace App\Reports;
 
 use App\Enums\InvoiceStatus;
+use App\Invoicing\Totals;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\InvoiceLine;
 use B4x\Ksef\Support\Decimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -113,6 +115,35 @@ final class SalesReport
         usort($rows, static fn (array $a, array $b): int => $b['gross']->compare($a['gross']));
 
         return array_map(static fn (array $r): array => ['name' => $r['name'], 'nip' => $r['nip'], 'currency' => $r['currency'], 'count' => $r['count'], 'gross' => $r['gross']->toString(2)], array_slice($rows, 0, $limit));
+    }
+
+    /**
+     * The catalogue products that sold the most, by net value of their lines (each line's net as the SDK rounds it).
+     * Lines typed by hand, without a product, are left out.
+     *
+     * @return list<array{name: string, currency: string, count: int, net: string}>
+     */
+    public function topProducts(CarbonImmutable $from, CarbonImmutable $to, int $limit = 8): array
+    {
+        $rows = [];
+        foreach ($this->invoices($from, $to)->load('lines') as $invoice) {
+            $nets = Totals::of(
+                $invoice->lines->map(static fn (InvoiceLine $l): array => ['name' => $l->name, 'quantity' => $l->quantity, 'unit_net_price' => $l->unit_net_price, 'vat_rate' => $l->vat_rate])->all(),
+                $invoice->currency,
+            )['lines'];
+            foreach ($invoice->lines->values() as $i => $line) {
+                if ($line->product_id === null) {
+                    continue;
+                }
+                $key = $line->product_id.'|'.$invoice->currency;
+                $rows[$key] ??= ['name' => $line->name, 'currency' => $invoice->currency, 'count' => 0, 'net' => Decimal::zero()];
+                $rows[$key]['count']++;
+                $rows[$key]['net'] = $rows[$key]['net']->add(Decimal::of($nets[$i]));
+            }
+        }
+        usort($rows, static fn (array $a, array $b): int => $b['net']->compare($a['net']));
+
+        return array_map(static fn (array $r): array => ['name' => $r['name'], 'currency' => $r['currency'], 'count' => $r['count'], 'net' => $r['net']->toString(2)], array_slice($rows, 0, $limit));
     }
 
     /**

@@ -208,6 +208,7 @@ export default function InvoiceForm({
             unit_net_price: product.net_price,
             vat_rate: product.vat_rate,
             gtu: product.gtu ?? '',
+            product_id: product.id,
         };
         // A fresh, empty first line is replaced instead of being left behind.
         const first = form.data.lines[0];
